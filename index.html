@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ledger">
+  <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" id="theme-color-light">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" id="theme-color-dark">
+  <title>Ledger</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <main class="tab-panels" id="tab-panels">
+      <section class="tab-panel is-active" id="panel-summary" data-tab="summary" role="tabpanel" aria-label="Summary"></section>
+      <section class="tab-panel" id="panel-activity" data-tab="activity" role="tabpanel" aria-label="Transactions"></section>
+      <section class="tab-panel" id="panel-plan" data-tab="plan" role="tabpanel" aria-label="Plan"></section>
+      <section class="tab-panel" id="panel-reports" data-tab="reports" role="tabpanel" aria-label="Reports"></section>
+      <section class="tab-panel" id="panel-settings" data-tab="settings" role="tabpanel" aria-label="Settings"></section>
+    </main>
+
+    <button type="button" class="fab-add is-hidden" id="fab-add" aria-label="Add Transaction"></button>
+
+    <nav class="tab-bar" id="tab-bar" role="tablist" aria-label="Main navigation"></nav>
+
+    <div class="onboarding-overlay is-hidden" id="onboarding-root" aria-label="Welcome to Ledger"></div>
+    <div id="modal-root"></div>
+    <div id="toast-root" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
