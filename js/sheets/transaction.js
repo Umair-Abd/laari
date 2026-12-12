@@ -7,6 +7,7 @@ import {
   formatMoney,
   parseTags,
   rateFor,
+  formatDatePill,
   REPEAT_OPTIONS,
 } from '../model.js';
 import {
@@ -28,6 +29,7 @@ import {
   glyphHTML,
 } from '../ui.js';
 import { createAmountKeypad } from '../keypad.js';
+import { createInlineCalendar } from '../calendar.js';
 
 function sanitizeDecimalInput(raw) {
   let cleaned = raw.replace(/[^0-9.]/g, '');
@@ -227,10 +229,13 @@ export function openTransactionSheet(existingTx = null, { preset = null } = {}) 
             <label class="form-label" for="tx-to-amount" data-to-amount-label>Received</label>
             <input id="tx-to-amount" type="text" inputmode="decimal" class="form-control tabular" placeholder="0.00" value="${escapeHTML(draft.toAmountStr)}">
           </div>
-          <div class="form-row">
-            <label class="form-label" for="tx-date">Date</label>
-            <input id="tx-date" type="date" class="form-control" value="${escapeHTML(draft.date)}">
+          <div class="form-row cal-trigger-row" data-date-row>
+            <span class="form-label">Date</span>
+            <div style="flex:1; display:flex; justify-content:flex-end;">
+              <button type="button" class="date-pill" data-date-pill aria-expanded="false">${escapeHTML(formatDatePill(draft.date))}</button>
+            </div>
           </div>
+          <div data-cal-mount></div>
           <div class="form-row" data-repeat-row style="display:${draft.type === 'transfer' ? 'none' : 'flex'}">
             <label class="form-label" for="tx-repeat">Repeat</label>
             <select id="tx-repeat" class="form-control"></select>
@@ -311,7 +316,9 @@ export function openTransactionSheet(existingTx = null, { preset = null } = {}) 
       const toAmountRow = detailsSection.querySelector('[data-to-amount-row]');
       const toAmountLabel = detailsSection.querySelector('[data-to-amount-label]');
       const toAmountInput = detailsSection.querySelector('#tx-to-amount');
-      const dateInput = detailsSection.querySelector('#tx-date');
+      const dateRow = detailsSection.querySelector('[data-date-row]');
+      const datePill = detailsSection.querySelector('[data-date-pill]');
+      const calMount = detailsSection.querySelector('[data-cal-mount]');
       const repeatRow = detailsSection.querySelector('[data-repeat-row]');
       const repeatSelect = detailsSection.querySelector('#tx-repeat');
       const autoPostRow = detailsSection.querySelector('[data-autopost-row]');
@@ -562,19 +569,47 @@ export function openTransactionSheet(existingTx = null, { preset = null } = {}) 
       });
       segWrap.appendChild(seg.el);
 
+      const calendar = createInlineCalendar({
+        value: draft.date,
+        onChange(iso) {
+          draft.date = iso;
+          datePill.textContent = formatDatePill(iso);
+          syncValidationUI();
+        },
+      });
+      calMount.appendChild(calendar.el);
+
+      const toggleCalendar = (show) => {
+        const next = show !== undefined ? show : !calendar.isVisible();
+        calendar.setVisible(next);
+        datePill.classList.toggle('is-open', next);
+        datePill.setAttribute('aria-expanded', next ? 'true' : 'false');
+        if (next) {
+          if (document.activeElement && document.activeElement !== datePill) {
+            document.activeElement.blur();
+          }
+          keypad.setVisible(false);
+          setTimeout(() => {
+            calendar.el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          }, 120);
+        }
+      };
+
       // Amount display toggles keypad on tap
       amtDisplayEl.addEventListener('click', () => {
         if (document.activeElement && document.activeElement !== amtDisplayEl) {
           document.activeElement.blur();
         }
+        toggleCalendar(false);
         keypad.setVisible(true);
       });
 
-      // Focusing any input/select/textarea inside sheet collapses the keypad
+      // Focusing any input/select/textarea inside sheet collapses the keypad and calendar
       bodyEl.addEventListener('focusin', (e) => {
         const tag = e.target?.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
           keypad.setVisible(false);
+          toggleCalendar(false);
         }
       });
 
@@ -625,9 +660,8 @@ export function openTransactionSheet(existingTx = null, { preset = null } = {}) 
         syncValidationUI();
       });
 
-      dateInput.addEventListener('change', () => {
-        draft.date = dateInput.value;
-        syncValidationUI();
+      dateRow.addEventListener('click', () => {
+        toggleCalendar();
       });
 
       repeatSelect.addEventListener('change', () => {

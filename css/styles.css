@@ -2270,6 +2270,199 @@ textarea.form-control {
   color: var(--label-2);
 }
 
+/* Inline Apple Calendar Date Picker */
+
+.cal-trigger-row {
+  cursor: pointer;
+}
+
+.date-pill {
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--fill-3);
+  color: var(--label);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.date-pill:active {
+  background: var(--highlight);
+}
+
+.date-pill.is-open {
+  color: var(--ios-blue);
+  background: var(--ios-blue-tint);
+}
+
+.cal-wrap {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height 0.32s var(--ios-ease), opacity 0.2s ease;
+}
+
+.cal-wrap.is-open {
+  max-height: 420px;
+  opacity: 1;
+}
+
+.cal-inner {
+  padding: 12px 14px 14px;
+  border-top: 0.5px solid var(--separator);
+  background: var(--bg-cell);
+}
+
+.cal-shortcuts {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cal-shortcut-btn {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--fill-3);
+  color: var(--label);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.cal-shortcut-btn:active {
+  background: var(--highlight);
+}
+
+.cal-shortcut-btn.is-active {
+  background: var(--ios-blue-tint);
+  color: var(--ios-blue);
+  font-weight: 600;
+}
+
+.cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.cal-title-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--label);
+  padding: 4px 2px;
+}
+
+.cal-title-btn .icon {
+  width: 15px;
+  height: 15px;
+  color: var(--ios-blue);
+  transition: transform 0.2s ease;
+}
+
+.cal-title-btn.is-open .icon {
+  transform: rotate(90deg);
+}
+
+.cal-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cal-nav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ios-blue);
+}
+
+.cal-nav-btn:active {
+  background: var(--fill-3);
+}
+
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--label-2);
+  margin-bottom: 4px;
+}
+
+.cal-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 4px;
+  justify-items: center;
+}
+
+.cal-spacer {
+  width: 36px;
+  height: 36px;
+}
+
+.cal-day {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--label);
+}
+
+.cal-day:active {
+  background: var(--fill-3);
+}
+
+.cal-day.is-today {
+  color: var(--ios-blue);
+  font-weight: 600;
+}
+
+.cal-day.is-selected {
+  background: var(--ios-blue);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.cal-months {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.cal-month-btn {
+  height: 40px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--label);
+  background: var(--bg-tertiary);
+}
+
+.cal-month-btn:active {
+  background: var(--highlight);
+}
+
+.cal-month-btn.is-selected {
+  background: var(--ios-blue);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     transition-duration: 0.01ms !important;

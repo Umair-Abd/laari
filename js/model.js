@@ -458,6 +458,45 @@ export function formatMonthYearShort(iso) {
   }
 }
 
+export function calendarMonthGrid(monthKeyStr) {
+  const year = Number(monthKeyStr.slice(0, 4));
+  const month = Number(monthKeyStr.slice(5, 7));
+  const firstWeekday = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+  const totalDays = daysInMonth(monthKeyStr);
+  const days = [];
+  for (let d = 1; d <= totalDays; d += 1) {
+    days.push({
+      day: d,
+      iso: formatISOParts(year, month, d),
+    });
+  }
+  return {
+    monthKey: monthKeyStr,
+    year,
+    month,
+    firstWeekday,
+    days,
+  };
+}
+
+export function formatDatePill(iso, today = todayISO()) {
+  if (!isValidISO(iso)) return iso || '';
+  if (iso === today) return `Today · ${formatShortDate(iso)}`;
+  if (iso === addDays(today, -1)) return `Yesterday · ${formatShortDate(iso)}`;
+  const { y, m, d } = parseISO(iso);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  try {
+    return new Intl.DateTimeFormat('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(dt);
+  } catch {
+    return iso;
+  }
+}
+
 // --- Custom budget periods (payday startDay 1–28) ---
 
 export function clampStartDay(startDay) {

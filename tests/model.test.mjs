@@ -46,6 +46,8 @@ import {
   formatMoney,
   formatDayHeader,
   formatMonth,
+  calendarMonthGrid,
+  formatDatePill,
   guessCurrency,
 } from '../js/model.js';
 
@@ -613,4 +615,21 @@ test('searchMatch, formatting helpers, and guessCurrency work safely in Node', (
   assert.equal(formatDayHeader('2026-12-11', '2026-12-12'), 'Yesterday');
   assert.equal(formatMonth('2026-12'), 'December 2026');
   assert.equal(typeof guessCurrency(), 'string');
+});
+
+test('calendarMonthGrid and formatDatePill', () => {
+  const dec2026 = calendarMonthGrid('2026-12');
+  assert.equal(dec2026.year, 2026);
+  assert.equal(dec2026.month, 12);
+  assert.equal(dec2026.firstWeekday, 2); // Dec 1, 2026 is Tuesday
+  assert.equal(dec2026.days.length, 31);
+  assert.equal(dec2026.days[0].iso, '2026-12-01');
+  assert.equal(dec2026.days[30].iso, '2026-12-31');
+
+  const feb2028 = calendarMonthGrid('2028-02');
+  assert.equal(feb2028.days.length, 29); // leap year
+
+  assert.equal(formatDatePill('2026-12-13', '2026-12-13'), 'Today · 13 Dec');
+  assert.equal(formatDatePill('2026-12-12', '2026-12-13'), 'Yesterday · 12 Dec');
+  assert.equal(formatDatePill('2026-11-15', '2026-12-13'), '15 Nov 2026');
 });
