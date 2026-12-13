@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=5">
 </head>
 <body>
   <div class="app-shell" id="app-shell">
@@ -33,6 +33,63 @@
     <div id="toast-root" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="js/app.js"></script>
+  <script>
+    (function () {
+      window.__ledgerBooted = false;
+      var shown = false;
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+      window.__ledgerShowBootError = function (msg) {
+        if (window.__ledgerBooted || shown) return;
+        shown = true;
+        var shell = document.getElementById('app-shell');
+        if (!shell) return;
+        var el = document.createElement('div');
+        el.id = 'boot-recovery';
+        el.style.cssText = 'position:absolute;inset:0;top:0;right:0;bottom:0;left:0;z-index:999;background:var(--bg-grouped,#F2F2F7);color:var(--label,#000);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif;';
+        el.innerHTML =
+          '<div style="font-size:44px;margin-bottom:12px;">⚠️</div>' +
+          '<h2 style="margin:0 0 8px;font-size:20px;font-weight:600;">Ledger couldn\'t finish loading</h2>' +
+          '<p style="margin:0 0 20px;font-size:14px;color:var(--label-2,rgba(60,60,67,0.6));max-width:300px;word-break:break-word;">' +
+          esc(msg || 'A cached file or script error interrupted startup.') +
+          '</p>' +
+          '<button type="button" id="boot-reset-btn" style="height:48px;padding:0 24px;border-radius:14px;background:#007AFF;color:#fff;font-size:16px;font-weight:600;border:none;cursor:pointer;">Refresh &amp; Reset Cache</button>';
+        shell.appendChild(el);
+        document.getElementById('boot-reset-btn').addEventListener('click', function () {
+          var p1 = ('serviceWorker' in navigator)
+            ? navigator.serviceWorker.getRegistrations().then(function (regs) {
+                return Promise.all(regs.map(function (r) { return r.unregister(); }));
+              }).catch(function () {})
+            : Promise.resolve();
+          var p2 = ('caches' in window)
+            ? caches.keys().then(function (keys) {
+                return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+              }).catch(function () {})
+            : Promise.resolve();
+          Promise.all([p1, p2]).finally(function () {
+            location.replace(location.pathname + '?v=' + Date.now());
+          });
+        });
+      };
+      window.addEventListener('error', function (e) {
+        if (!window.__ledgerBooted) {
+          window.__ledgerShowBootError(e && e.message ? e.message : 'Script load error');
+        }
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        if (!window.__ledgerBooted) {
+          var r = e && e.reason;
+          window.__ledgerShowBootError(r && r.message ? r.message : String(r || 'Startup error'));
+        }
+      });
+      setTimeout(function () {
+        if (!window.__ledgerBooted) {
+          window.__ledgerShowBootError('App startup timed out. Tap below to clear cached files and reload.');
+        }
+      }, 4500);
+    })();
+  </script>
+  <script type="module" src="js/app.js?v=5"></script>
 </body>
 </html>

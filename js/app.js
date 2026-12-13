@@ -170,10 +170,18 @@ function maybeLockApp() {
   updateFabVisibility(getState());
 }
 
+let swRegistration = null;
+
 function registerServiceWorker() {
   if ('serviceWorker' in navigator) {
     try {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker
+        .register('./sw.js', { updateViaCache: 'none' })
+        .then((reg) => {
+          swRegistration = reg;
+          reg.update().catch(() => {});
+        })
+        .catch(() => {});
     } catch {
       // ignore
     }
@@ -211,10 +219,15 @@ function bootstrap() {
   // Refresh live FX rates silently in the background
   refreshRates({ force: false });
 
-  systemDarkQuery.addEventListener('change', () => {
+  const onSystemThemeChange = () => {
     const s = getState();
     if (s.settings.theme === 'system') applyTheme('system');
-  });
+  };
+  if (typeof systemDarkQuery.addEventListener === 'function') {
+    systemDarkQuery.addEventListener('change', onSystemThemeChange);
+  } else if (typeof systemDarkQuery.addListener === 'function') {
+    systemDarkQuery.addListener(onSystemThemeChange);
+  }
 
   document.addEventListener('visibilitychange', () => {
     const cfg = loadLockConfig();
@@ -226,6 +239,7 @@ function bootstrap() {
     } else if (document.visibilityState === 'visible') {
       tickRecurring();
       refreshRates({ force: false });
+      if (swRegistration) swRegistration.update().catch(() => {});
       if (cfg.enabled) {
         const elapsedSec = hiddenAt ? (Date.now() - hiddenAt) / 1000 : cfg.requireAfter;
         if (elapsedSec >= cfg.requireAfter) {
@@ -241,6 +255,14 @@ function bootstrap() {
   });
 
   registerServiceWorker();
+  window.__ledgerBooted = true;
 }
 
-bootstrap();
+try {
+  bootstrap();
+} catch (err) {
+  console.error('Bootstrap error:', err);
+  if (typeof window.__ledgerShowBootError === 'function') {
+    window.__ledgerShowBootError(err?.message || String(err));
+  }
+}

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ledger-v4';
+const CACHE_NAME = 'ledger-v5';
 
 const APP_SHELL = [
   './',
@@ -41,7 +41,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then((cache) => cache.addAll(APP_SHELL.map((u) => new Request(u, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -67,13 +67,21 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first, falling back to cache so development stays fresh while offline works reliably.
+  // Network-first with no-cache validation so Safari never serves mixed stale ES modules.
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-cache' })
       .then((res) => {
-        if (res && res.status === 200 && res.type === 'basic') {
+        if (res && res.status === 200 && res.type === 'basic' && !res.redirected) {
           const clone = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+        }
+        // iOS WebKit rejects redirected responses returned from a Service Worker on navigation.
+        if (res && res.redirected && req.mode === 'navigate') {
+          return new Response(res.body, {
+            status: res.status,
+            statusText: res.statusText,
+            headers: res.headers,
+          });
         }
         return res;
       })
