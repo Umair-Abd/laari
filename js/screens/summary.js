@@ -16,12 +16,12 @@ import {
   shiftMonth,
   compareISO,
   txCurrency,
-} from '../model.js?v=6';
-import { getState, getDerived, setViewMonth } from '../store.js?v=6';
-import { ICONS } from '../icons.js?v=6';
-import { renderDonutChart, renderSixMonthBars } from '../charts.js?v=6';
-import { setupNavScroll, escapeHTML, glyphHTML } from '../ui.js?v=6';
-import { openTransactionSheet } from '../sheets/transaction.js?v=6';
+} from '../model.js?v=7';
+import { getState, getDerived, setViewMonth } from '../store.js?v=7';
+import { ICONS } from '../icons.js?v=7';
+import { renderDonutChart, renderSixMonthBars } from '../charts.js?v=7';
+import { setupNavScroll, escapeHTML, glyphHTML } from '../ui.js?v=7';
+import { openTransactionSheet } from '../sheets/transaction.js?v=7';
 
 let bodyEl = null;
 let appCtx = null;

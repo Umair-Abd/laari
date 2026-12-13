@@ -8,24 +8,25 @@ import {
   setActivityFilter,
   setPlanSegment,
   eraseAll,
-} from './store.js?v=6';
-import { loadCachedRates, refreshRates } from './rates.js?v=6';
+} from './store.js?v=7';
+import { loadCachedRates, refreshRates } from './rates.js?v=7';
 import {
   loadLockConfig,
   showLockScreen,
   showPrivacyCover,
   hidePrivacyCover,
   isLockVisible,
-} from './lock.js?v=6';
-import { ICONS } from './icons.js?v=6';
-import { showToast } from './ui.js?v=6';
-import { mountOnboarding, updateOnboarding } from './screens/onboarding.js?v=6';
-import { mountSummary, updateSummary } from './screens/summary.js?v=6';
-import { mountActivity, updateActivity } from './screens/activity.js?v=6';
-import { mountPlan, updatePlan } from './screens/plan.js?v=6';
-import { mountReports, updateReports } from './screens/reports.js?v=6';
-import { mountSettings, updateSettings, resetSettingsNav } from './screens/settings.js?v=6';
-import { openTransactionSheet } from './sheets/transaction.js?v=6';
+} from './lock.js?v=7';
+import { ICONS } from './icons.js?v=7';
+import { showToast } from './ui.js?v=7';
+import { mountOnboarding, updateOnboarding } from './screens/onboarding.js?v=7';
+import { mountSummary, updateSummary } from './screens/summary.js?v=7';
+import { mountActivity, updateActivity } from './screens/activity.js?v=7';
+import { mountPlan, updatePlan } from './screens/plan.js?v=7';
+import { mountReports, updateReports } from './screens/reports.js?v=7';
+import { mountSettings, updateSettings, resetSettingsNav } from './screens/settings.js?v=7';
+import { openTransactionSheet } from './sheets/transaction.js?v=7';
+import { initSync } from './sync.js?v=7';
 
 const TABS = [
   { id: 'summary', label: 'Summary', icon: ICONS.pie },
@@ -255,6 +256,7 @@ function bootstrap() {
   });
 
   registerServiceWorker();
+  initSync();
   window.__ledgerBooted = true;
 }
 

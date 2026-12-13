@@ -6,7 +6,7 @@ import {
   todayISO,
   ordinalDay,
   rateFor,
-} from '../model.js?v=6';
+} from '../model.js?v=7';
 import {
   getState,
   getDerived,
@@ -14,8 +14,8 @@ import {
   replaceState,
   loadSampleData,
   eraseAll,
-} from '../store.js?v=6';
-import { refreshRates } from '../rates.js?v=6';
+} from '../store.js?v=7';
+import { refreshRates } from '../rates.js?v=7';
 import {
   isCryptoAvailable,
   isFaceIdAvailable,
@@ -26,8 +26,8 @@ import {
   disableFaceId,
   openPasscodeSetup,
   openPasscodeVerify,
-} from '../lock.js?v=6';
-import { ICONS } from '../icons.js?v=6';
+} from '../lock.js?v=7';
+import { ICONS } from '../icons.js?v=7';
 import {
   setupNavScroll,
   PushNavigator,
@@ -39,11 +39,13 @@ import {
   exportFile,
   escapeHTML,
   glyphHTML,
-} from '../ui.js?v=6';
-import { openCurrencySheet } from '../sheets/currency.js?v=6';
-import { openAccountSheet } from '../sheets/account.js?v=6';
-import { openCategorySheet } from '../sheets/category.js?v=6';
-import { openManualRateSheet } from '../sheets/rate.js?v=6';
+} from '../ui.js?v=7';
+import { openCurrencySheet } from '../sheets/currency.js?v=7';
+import { openAccountSheet } from '../sheets/account.js?v=7';
+import { openCategorySheet } from '../sheets/category.js?v=7';
+import { openManualRateSheet } from '../sheets/rate.js?v=7';
+import { openAuthSheet } from '../sheets/auth.js?v=7';
+import { getSyncStatus, subscribeSync, syncNow, signOutUser } from '../sync.js?v=7';
 
 let bodyEl = null;
 let pushNav = null;
@@ -556,6 +558,8 @@ export function mountSettings(panel) {
   fileInputEl = panel.querySelector('[data-restore-input]');
   setupNavScroll(scrollEl, navEl);
 
+  subscribeSync(() => updateSettings(getState()));
+
   fileInputEl.addEventListener('change', async () => {
     const file = fileInputEl.files?.[0];
     fileInputEl.value = '';
@@ -602,7 +606,34 @@ export function mountSettings(panel) {
     const action = btn.dataset.action;
     const state = getState();
 
-    if (action === 'currency') {
+    if (action === 'cloud-signin') {
+      openAuthSheet();
+    } else if (action === 'cloud-sync-now') {
+      const ok = await syncNow();
+      if (ok) showToast('Synced to cloud');
+    } else if (action === 'cloud-signout') {
+      openActionSheet({
+        title: 'Sign Out of Cloud Sync?',
+        message: 'Your synced data stays safely in the cloud.',
+        actions: [
+          {
+            label: 'Sign Out (Keep Local Data)',
+            onClick: async () => {
+              await signOutUser({ clearLocal: false });
+              showToast('Signed out');
+            },
+          },
+          {
+            label: 'Sign Out & Clear This Device',
+            role: 'destructive',
+            onClick: async () => {
+              await signOutUser({ clearLocal: true });
+              showToast('Signed out & device cleared');
+            },
+          },
+        ],
+      });
+    } else if (action === 'currency') {
       openCurrencySheet(state.settings.currency, (code) => {
         setSettings({ currency: code });
         showToast(`Main currency set to ${code}`);
@@ -669,9 +700,59 @@ export function updateSettings(state) {
   const startDay = state.settings.budgetStartDay || 1;
   const startLabel = startDay === 1 ? '1st' : ordinalDay(startDay);
   const lockCfg = loadLockConfig();
+  const sync = getSyncStatus();
+
+  let cloudHTML = '';
+  if (!sync.user) {
+    cloudHTML = `
+      <div class="section-header" style="padding-top:8px;">Cloud Sync</div>
+      <div class="inset-group">
+        <button type="button" class="list-row list-row-tap" data-action="cloud-signin">
+          ${glyphHTML('☁️', 'blue', 30)}
+          <div class="row-main">
+            <div class="row-title" style="color:var(--ios-blue);">Sign In to Sync</div>
+            <div class="row-sub">Back up &amp; sync across your devices</div>
+          </div>
+          <div class="row-trail"><span class="row-chevron">${ICONS.chevronRight}</span></div>
+        </button>
+      </div>
+    `;
+  } else {
+    let statusSub = 'Connected';
+    if (sync.status === 'syncing' || sync.status === 'connecting') statusSub = 'Syncing…';
+    else if (sync.status === 'offline') statusSub = 'Offline · Changes saved on device';
+    else if (sync.status === 'error') statusSub = sync.error || 'Sync error';
+    else if (sync.status === 'synced' && sync.lastSyncedAt) {
+      try {
+        const t = new Date(sync.lastSyncedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+        statusSub = `Synced · ${t}`;
+      } catch {
+        statusSub = 'Synced';
+      }
+    }
+    cloudHTML = `
+      <div class="section-header" style="padding-top:8px;">Cloud Sync</div>
+      <div class="inset-group">
+        <div class="list-row">
+          ${glyphHTML('☁️', sync.status === 'error' ? 'red' : 'green', 30)}
+          <div class="row-main">
+            <div class="row-title">${escapeHTML(sync.user.email || sync.user.displayName || 'Signed In')}</div>
+            <div class="row-sub" style="${sync.status === 'error' ? 'color:var(--ios-red);' : ''}">${escapeHTML(statusSub)}</div>
+          </div>
+        </div>
+        <button type="button" class="list-row list-row-tap no-glyph inset-16" data-action="cloud-sync-now">
+          <div class="row-main"><div class="row-title" style="color:var(--ios-blue);">Sync Now</div></div>
+        </button>
+        <button type="button" class="list-row list-row-tap no-glyph inset-16 row-destructive" data-action="cloud-signout">
+          Sign Out
+        </button>
+      </div>
+    `;
+  }
 
   bodyEl.innerHTML = `
-    <div class="section-header" style="padding-top:8px;">General</div>
+    ${cloudHTML}
+    <div class="section-header">General</div>
     <div class="inset-group">
       <button type="button" class="list-row list-row-tap" data-action="currency">
         ${glyphHTML('💱', 'green', 30)}

@@ -1,0 +1,22 @@
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json",
+    "database": "(default)",
+    "location": "asia-south1"
+  },
+  "auth": {
+    "providers": {
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Laari",
+        "supportEmail": "umeir.0015@gmail.com",
+        "authorizedRedirectUris": [
+          "https://laari-1806d.firebaseapp.com/__/auth/handler",
+          "https://umair-abd.github.io",
+          "http://localhost:8080"
+        ]
+      }
+    }
+  }
+}

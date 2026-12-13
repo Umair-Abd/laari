@@ -40,6 +40,8 @@ import {
   splitInstallment,
   loanStatus,
   loanTotals,
+  isEmptyLedger,
+  mergeStates,
   validateTransaction,
   searchMatch,
   toCSV,
@@ -722,4 +724,40 @@ test('billsList includes active loans and excludes paid-off loans, and validateB
   const resLegacy = validateBackup(legacy);
   assert.equal(resLegacy.ok, true);
   assert.deepEqual(resLegacy.state.loans, []);
+});
+
+test('mergeStates merges disjoint edits, resolves conflicts by updatedAt, propagates tombstones, and handles empty new device', () => {
+  const base = createDefaultState('MVR');
+  base.settings.onboarded = true;
+  base.settingsUpdatedAt = '2026-12-10T10:00:00.000Z';
+
+  // Device A has tx-1 (updated later), tx-2 (will be deleted on B), and tx-3
+  const devA = structuredClone(base);
+  devA.transactions = [
+    { id: 'tx-1', type: 'expense', amount: 1500, categoryId: 'cat-exp-food', accountId: 'acc-cash', date: '2026-12-10', title: 'A Edit', updatedAt: '2026-12-12T12:00:00.000Z' },
+    { id: 'tx-2', type: 'expense', amount: 2000, categoryId: 'cat-exp-food', accountId: 'acc-cash', date: '2026-12-10', title: 'Deleted on B', updatedAt: '2026-12-10T10:00:00.000Z' },
+    { id: 'tx-3', type: 'expense', amount: 3000, categoryId: 'cat-exp-food', accountId: 'acc-cash', date: '2026-12-11', title: 'Only A', updatedAt: '2026-12-11T10:00:00.000Z' },
+  ];
+
+  // Device B has tx-1 (older), tx-4 (only on B), and a tombstone for tx-2
+  const devB = structuredClone(base);
+  devB.transactions = [
+    { id: 'tx-1', type: 'expense', amount: 1000, categoryId: 'cat-exp-food', accountId: 'acc-cash', date: '2026-12-10', title: 'B Old', updatedAt: '2026-12-11T12:00:00.000Z' },
+    { id: 'tx-4', type: 'income', amount: 50000, categoryId: 'cat-inc-salary', accountId: 'acc-bank', date: '2026-12-12', title: 'Only B', updatedAt: '2026-12-12T08:00:00.000Z' },
+  ];
+  devB.tombstones = { 'tx-2': '2026-12-12T09:00:00.000Z' };
+
+  const merged = mergeStates(devA, devB, Date.parse('2026-12-13T00:00:00.000Z'));
+  const ids = merged.transactions.map((t) => t.id).sort();
+  assert.deepEqual(ids, ['tx-1', 'tx-3', 'tx-4']);
+  assert.equal(merged.transactions.find((t) => t.id === 'tx-1').title, 'A Edit');
+  assert.equal(merged.tombstones['tx-2'], '2026-12-12T09:00:00.000Z');
+
+  // Empty fresh device adopts remote state cleanly
+  const freshDevice = createDefaultState('USD');
+  assert.equal(isEmptyLedger(freshDevice), true);
+  const adopted = mergeStates(freshDevice, merged, Date.parse('2026-12-13T00:00:00.000Z'));
+  assert.equal(adopted.settings.onboarded, true);
+  assert.equal(adopted.settings.currency, 'MVR');
+  assert.equal(adopted.transactions.length, 3);
 });

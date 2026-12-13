@@ -2523,6 +2523,49 @@ textarea.form-control {
   text-align: left;
 }
 
+/* Cloud Sync / Auth Sheet */
+
+.google-btn {
+  width: 100%;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--bg-cell);
+  color: var(--label);
+  font-size: 16px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 0.5px var(--separator);
+}
+
+.google-btn:active {
+  background: var(--highlight);
+}
+
+.google-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  color: var(--label-2);
+  font-size: 13px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 0.5px;
+  background: var(--separator);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     transition-duration: 0.01ms !important;

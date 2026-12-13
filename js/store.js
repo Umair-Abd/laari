@@ -11,12 +11,14 @@ import {
   formatMoney,
   normalizeTransactions,
   makeConverter,
+  mergeStates,
+  isEmptyLedger,
   periodKeyOf,
   clampStartDay,
   todayISO,
   parseISO,
   generateId,
-} from './model.js?v=6';
+} from './model.js?v=7';
 
 const STORAGE_KEY = 'ledger.v1';
 const RATES_KEY = 'ledger.rates';
@@ -26,6 +28,7 @@ let state = null;
 let ratesCache = null;
 let derivedMemo = { state: null, ratesCache: null, value: null };
 const listeners = new Set();
+const localMutationListeners = new Set();
 let errorHandler = null;
 
 // UI-only transient state (not persisted)
@@ -70,10 +73,68 @@ function notify() {
   }
 }
 
+function notifyLocalMutation() {
+  for (const fn of localMutationListeners) {
+    try {
+      fn(state);
+    } catch (err) {
+      console.error('Local mutation listener error:', err);
+    }
+  }
+}
+
 function commit(nextState, shouldSave = true) {
   state = nextState;
   if (shouldSave) save();
   notify();
+  if (shouldSave) notifyLocalMutation();
+}
+
+export function onLocalMutation(fn) {
+  localMutationListeners.add(fn);
+  return () => localMutationListeners.delete(fn);
+}
+
+export function applyRemoteState(remoteState) {
+  const cur = getState();
+  const prevSnapshot = JSON.stringify(cur);
+  const merged = mergeStates(cur, remoteState);
+  const { transactions } = materializeRecurring(merged.transactions, todayISO());
+  const finalState = { ...merged, transactions };
+
+  const sd = clampStartDay(finalState.settings?.budgetStartDay || 1);
+  if (isEmptyLedger(cur) && !isEmptyLedger(remoteState)) {
+    const curP = periodKeyOf(todayISO(), sd);
+    uiState.viewMonth = curP;
+    uiState.reportsPeriod = curP;
+  }
+
+  state = finalState;
+  save();
+  notify();
+
+  const mergedStr = JSON.stringify(finalState);
+  const remoteStr = JSON.stringify(remoteState);
+  return {
+    merged: finalState,
+    changedLocal: mergedStr !== prevSnapshot,
+    localHadNewer: mergedStr !== remoteStr,
+  };
+}
+
+function addTombstones(cur, ids, now = new Date().toISOString()) {
+  const next = { ...(cur.tombstones || {}) };
+  for (const id of ids) {
+    if (id) next[id] = now;
+  }
+  return next;
+}
+
+function removeTombstone(cur, id) {
+  if (!cur.tombstones || !cur.tombstones[id]) return cur.tombstones || {};
+  const next = { ...cur.tombstones };
+  delete next[id];
+  return next;
 }
 
 export function setRatesCache(cache, shouldNotify = true) {
@@ -314,7 +375,8 @@ export function deleteTransaction(id) {
   const removed = cur.transactions.find((t) => t.id === id);
   if (!removed) return null;
   const transactions = cur.transactions.filter((t) => t.id !== id);
-  commit({ ...cur, transactions });
+  const tombstones = addTombstones(cur, [id]);
+  commit({ ...cur, transactions, tombstones });
   return removed;
 }
 
@@ -322,7 +384,8 @@ export function restoreTransaction(tx) {
   if (!tx) return;
   const cur = getState();
   if (cur.transactions.some((t) => t.id === tx.id)) return;
-  commit({ ...cur, transactions: [...cur.transactions, tx] });
+  const tombstones = removeTombstone(cur, tx.id);
+  commit({ ...cur, transactions: [...cur.transactions, tx], tombstones });
 }
 
 // --- Bills ---
@@ -423,7 +486,8 @@ export function upsertBudget({ id, categoryId, amount }) {
 
 export function deleteBudget(id) {
   const cur = getState();
-  commit({ ...cur, budgets: cur.budgets.filter((b) => b.id !== id) });
+  const tombstones = addTombstones(cur, [id]);
+  commit({ ...cur, budgets: cur.budgets.filter((b) => b.id !== id), tombstones });
 }
 
 // --- Goals ---
@@ -458,7 +522,8 @@ export function upsertGoal({ id, name, emoji, color, target, deadline }) {
 
 export function deleteGoal(id) {
   const cur = getState();
-  commit({ ...cur, goals: cur.goals.filter((g) => g.id !== id) });
+  const tombstones = addTombstones(cur, [id]);
+  commit({ ...cur, goals: cur.goals.filter((g) => g.id !== id), tombstones });
 }
 
 export function addContribution(goalId, { date, amount, note }) {
@@ -530,7 +595,8 @@ export function upsertDebt({ id, person, direction, currency, note, dueDate, ini
 
 export function deleteDebt(id) {
   const cur = getState();
-  commit({ ...cur, debts: cur.debts.filter((d) => d.id !== id) });
+  const tombstones = addTombstones(cur, [id]);
+  commit({ ...cur, debts: cur.debts.filter((d) => d.id !== id), tombstones });
 }
 
 export function addDebtEntry(debtId, { type, amount, date, accountId, note }) {
@@ -644,7 +710,8 @@ export function upsertLoan({
 
 export function deleteLoan(id) {
   const cur = getState();
-  commit({ ...cur, loans: (cur.loans || []).filter((l) => l.id !== id) });
+  const tombstones = addTombstones(cur, [id]);
+  commit({ ...cur, loans: (cur.loans || []).filter((l) => l.id !== id), tombstones });
 }
 
 export function recordLoanPayment(loanId, {
@@ -855,7 +922,8 @@ export function deleteAccount(id) {
     return { ok: false, error: 'You must keep at least one account.' };
   }
   const now = new Date().toISOString();
-  const removedTxs = cur.transactions.filter((t) => t.accountId === id || t.toAccountId === id).length;
+  const deletedTxIds = cur.transactions.filter((t) => t.accountId === id || t.toAccountId === id).map((t) => t.id);
+  const removedTxs = deletedTxIds.length;
   const accounts = cur.accounts.filter((a) => a.id !== id);
   const transactions = cur.transactions.filter((t) => t.accountId !== id && t.toAccountId !== id);
   const debts = cur.debts.map((d) => ({
@@ -869,7 +937,8 @@ export function deleteAccount(id) {
   if (uiState.activity.accountId === id) {
     uiState.activity.accountId = null;
   }
-  commit({ ...cur, accounts, transactions, debts, loans });
+  const tombstones = addTombstones(cur, [id, ...deletedTxIds], now);
+  commit({ ...cur, accounts, transactions, debts, loans, tombstones });
   return { ok: true, removedTxs };
 }
 
@@ -929,12 +998,15 @@ export function deleteCategory(id) {
     return changed ? { ...t, categoryId, splits, updatedAt: now } : t;
   });
 
+  const tombIds = [id];
   const hasOtherBudget = cur.budgets.some((b) => b.categoryId === otherId);
   const budgets = [];
   for (const b of cur.budgets) {
     if (b.categoryId === id) {
       if (!hasOtherBudget && otherId) {
         budgets.push({ ...b, categoryId: otherId, updatedAt: now });
+      } else {
+        tombIds.push(b.id);
       }
     } else {
       budgets.push(b);
@@ -945,7 +1017,8 @@ export function deleteCategory(id) {
     uiState.activity.categoryId = null;
   }
 
-  commit({ ...cur, categories, transactions, budgets, loans });
+  const tombstones = addTombstones(cur, tombIds, now);
+  commit({ ...cur, categories, transactions, budgets, loans, tombstones });
   return { ok: true };
 }
 
@@ -973,18 +1046,19 @@ export function setSettings(patch) {
     uiState.reportsPeriod = curP;
   }
 
-  commit({ ...cur, settings: nextSettings, accounts });
+  commit({ ...cur, settings: nextSettings, settingsUpdatedAt: now, accounts });
 }
 
 export function setManualRate(code, value) {
   const cur = getState();
+  const now = new Date().toISOString();
   const nextManual = { ...(cur.settings.manualRates || {}) };
   if (value === null || value === undefined || !(Number(value) > 0)) {
     delete nextManual[code];
   } else {
     nextManual[code] = Number(value);
   }
-  commit({ ...cur, settings: { ...cur.settings, manualRates: nextManual } });
+  commit({ ...cur, settings: { ...cur.settings, manualRates: nextManual }, settingsUpdatedAt: now });
 }
 
 export function replaceState(newState) {

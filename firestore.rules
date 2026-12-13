@@ -1,0 +1,135 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structure:
+//
+// Collection path: /users/{uid}/ledger/state
+// Document ID: state (single state document per user)
+// Fields:
+//   - version: int (required, must equal 2) - schema version
+//   - settings: map (required, max 100 keys) - user app settings
+//   - settingsUpdatedAt: string (optional, max 128 chars) - ISO timestamp of last settings update
+//   - accounts: list (required, 1..200 items) - user accounts
+//   - categories: list (required, 0..500 items) - transaction categories
+//   - transactions: list (required, 0..10000 items) - ledger transactions
+//   - budgets: list (required, 0..500 items) - budget definitions
+//   - goals: list (required, 0..500 items) - savings goals
+//   - debts: list (required, 0..500 items) - debt records
+//   - loans: list (required, 0..500 items) - loan records
+//   - tombstones: map (required, max 5000 keys) - deletion tombstones for sync
+//   - syncedAt: string (optional, max 128 chars) - ISO timestamp of last sync
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the path
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    // Validate that all required fields exist
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    // Validate optional string (if present, must be string within length bounds)
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+             (data[field] is string &&
+              data[field].size() >= minLen &&
+              data[field].size() <= maxLen);
+    }
+
+    // Validate list type and size bounds
+    function isValidList(listVal, minSize, maxSize) {
+      return listVal is list &&
+             listVal.size() >= minSize &&
+             listVal.size() <= maxSize;
+    }
+
+    // Validate map type and key count bounds
+    function isValidMap(mapVal, maxSize) {
+      return mapVal is map && mapVal.size() <= maxSize;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidLedgerState(data) {
+      return hasOnlyAllowedFields(data, [
+               'version',
+               'settings',
+               'settingsUpdatedAt',
+               'accounts',
+               'categories',
+               'transactions',
+               'budgets',
+               'goals',
+               'debts',
+               'loans',
+               'tombstones',
+               'syncedAt'
+             ]) &&
+             hasRequiredFields(data, [
+               'version',
+               'settings',
+               'accounts',
+               'categories',
+               'transactions',
+               'budgets',
+               'goals',
+               'debts',
+               'loans',
+               'tombstones'
+             ]) &&
+             data.version is int && data.version == 2 &&
+             isValidMap(data.settings, 100) &&
+             isValidList(data.accounts, 1, 200) &&
+             isValidList(data.categories, 0, 500) &&
+             isValidList(data.transactions, 0, 10000) &&
+             isValidList(data.budgets, 0, 500) &&
+             isValidList(data.goals, 0, 500) &&
+             isValidList(data.debts, 0, 500) &&
+             isValidList(data.loans, 0, 500) &&
+             isValidMap(data.tombstones, 5000) &&
+             isValidOptionalString(data, 'settingsUpdatedAt', 0, 128) &&
+             isValidOptionalString(data, 'syncedAt', 0, 128);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Default deny all reads and writes
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Single user-owned ledger state document
+    match /users/{uid}/ledger/state {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidLedgerState(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+  }
+}

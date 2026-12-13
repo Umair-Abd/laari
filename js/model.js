@@ -1431,6 +1431,7 @@ export function createDefaultState(currency = guessCurrency()) {
       budgetStartDay: 1,
       manualRates: {},
     },
+    settingsUpdatedAt: now,
     accounts: [
       { id: 'acc-cash', name: 'Cash', type: 'cash', emoji: '💵', color: 'green', currency: mainCur, openingBalance: 0, createdAt: now, updatedAt: now },
       { id: 'acc-bank', name: 'Bank Account', type: 'bank', emoji: '🏦', color: 'blue', currency: mainCur, openingBalance: 0, createdAt: now, updatedAt: now },
@@ -1441,6 +1442,7 @@ export function createDefaultState(currency = guessCurrency()) {
     goals: [],
     debts: [],
     loans: [],
+    tombstones: {},
   };
 }
 
@@ -1768,12 +1770,23 @@ export function validateBackup(obj) {
     }
   }
 
+  const tombstones = {};
+  if (obj.tombstones && typeof obj.tombstones === 'object' && !Array.isArray(obj.tombstones)) {
+    for (const [k, v] of Object.entries(obj.tombstones)) {
+      if (typeof k === 'string' && k && typeof v === 'string' && v) {
+        tombstones[k] = v;
+      }
+    }
+  }
+  const settingsUpdatedAt = typeof obj.settingsUpdatedAt === 'string' ? obj.settingsUpdatedAt : '';
+
   return {
     ok: true,
     error: null,
     state: {
       version: 2,
       settings,
+      settingsUpdatedAt,
       accounts,
       categories,
       transactions,
@@ -1781,7 +1794,114 @@ export function validateBackup(obj) {
       goals,
       debts,
       loans,
+      tombstones,
     },
+  };
+}
+
+export function isEmptyLedger(state) {
+  if (!state) return true;
+  if ((state.transactions || []).length > 0) return false;
+  if ((state.budgets || []).length > 0) return false;
+  if ((state.goals || []).length > 0) return false;
+  if ((state.debts || []).length > 0) return false;
+  if ((state.loans || []).length > 0) return false;
+  if ((state.accounts || []).some((a) => (a.openingBalance || 0) !== 0)) return false;
+  return true;
+}
+
+export function mergeStates(localState, remoteState, nowMs = Date.now()) {
+  if (!remoteState) return localState;
+  if (!localState) return remoteState;
+
+  if (isEmptyLedger(localState) && !isEmptyLedger(remoteState)) {
+    return {
+      ...remoteState,
+      settings: { ...remoteState.settings, onboarded: true },
+      tombstones: { ...(remoteState.tombstones || {}) },
+    };
+  }
+
+  // Merge tombstones (keep latest ISO timestamp per id, prune entries > 90 days old)
+  const cutoffMs = nowMs - 90 * 86_400_000;
+  const tombstones = {};
+  for (const src of [localState.tombstones || {}, remoteState.tombstones || {}]) {
+    for (const [id, ts] of Object.entries(src)) {
+      if (typeof ts !== 'string' || !ts) continue;
+      const parsed = Date.parse(ts);
+      if (Number.isFinite(parsed) && parsed < cutoffMs) continue;
+      if (!tombstones[id] || ts > tombstones[id]) {
+        tombstones[id] = ts;
+      }
+    }
+  }
+
+  const mergeCollection = (localArr = [], remoteArr = []) => {
+    const map = new Map();
+    const consider = (item, isRemote) => {
+      if (!item || !item.id) return;
+      const itemTs = item.updatedAt || item.createdAt || '';
+      const tombTs = tombstones[item.id];
+      if (tombTs && tombTs >= itemTs) return;
+
+      const existing = map.get(item.id);
+      if (!existing) {
+        map.set(item.id, item);
+        return;
+      }
+      const exTs = existing.updatedAt || existing.createdAt || '';
+      if (itemTs > exTs || (itemTs === exTs && isRemote)) {
+        map.set(item.id, item);
+      }
+    };
+
+    for (const item of localArr) consider(item, false);
+    for (const item of remoteArr) consider(item, true);
+    return Array.from(map.values());
+  };
+
+  let accounts = mergeCollection(localState.accounts, remoteState.accounts);
+  if (accounts.length === 0) {
+    accounts = localState.accounts?.length ? [...localState.accounts] : [...(remoteState.accounts || [])];
+  }
+
+  let categories = mergeCollection(localState.categories, remoteState.categories);
+  if (!categories.some((c) => c.kind === 'expense' && c.isOther)) {
+    const fb = defaultCategories().find((c) => c.kind === 'expense' && c.isOther);
+    if (fb) categories.push(fb);
+  }
+  if (!categories.some((c) => c.kind === 'income' && c.isOther)) {
+    const fb = defaultCategories().find((c) => c.kind === 'income' && c.isOther);
+    if (fb) categories.push(fb);
+  }
+
+  const transactions = mergeCollection(localState.transactions, remoteState.transactions);
+  const budgets = mergeCollection(localState.budgets, remoteState.budgets);
+  const goals = mergeCollection(localState.goals, remoteState.goals);
+  const debts = mergeCollection(localState.debts, remoteState.debts);
+  const loans = mergeCollection(localState.loans, remoteState.loans);
+
+  const lSetTs = localState.settingsUpdatedAt || '';
+  const rSetTs = remoteState.settingsUpdatedAt || '';
+  const useRemoteSettings = rSetTs >= lSetTs;
+  const chosenSettings = useRemoteSettings ? remoteState.settings : localState.settings;
+  const settingsUpdatedAt = useRemoteSettings ? rSetTs : lSetTs;
+
+  return {
+    version: 2,
+    settings: {
+      ...chosenSettings,
+      onboarded: Boolean(localState.settings?.onboarded || remoteState.settings?.onboarded),
+    },
+    settingsUpdatedAt,
+    accounts,
+    categories,
+    transactions,
+    budgets,
+    goals,
+    debts,
+    loans,
+    tombstones,
   };
 }
 
