@@ -8,24 +8,24 @@ import {
   setActivityFilter,
   setPlanSegment,
   eraseAll,
-} from './store.js';
-import { loadCachedRates, refreshRates } from './rates.js';
+} from './store.js?v=6';
+import { loadCachedRates, refreshRates } from './rates.js?v=6';
 import {
   loadLockConfig,
   showLockScreen,
   showPrivacyCover,
   hidePrivacyCover,
   isLockVisible,
-} from './lock.js';
-import { ICONS } from './icons.js';
-import { showToast } from './ui.js';
-import { mountOnboarding, updateOnboarding } from './screens/onboarding.js';
-import { mountSummary, updateSummary } from './screens/summary.js';
-import { mountActivity, updateActivity } from './screens/activity.js';
-import { mountPlan, updatePlan } from './screens/plan.js';
-import { mountReports, updateReports } from './screens/reports.js';
-import { mountSettings, updateSettings, resetSettingsNav } from './screens/settings.js';
-import { openTransactionSheet } from './sheets/transaction.js';
+} from './lock.js?v=6';
+import { ICONS } from './icons.js?v=6';
+import { showToast } from './ui.js?v=6';
+import { mountOnboarding, updateOnboarding } from './screens/onboarding.js?v=6';
+import { mountSummary, updateSummary } from './screens/summary.js?v=6';
+import { mountActivity, updateActivity } from './screens/activity.js?v=6';
+import { mountPlan, updatePlan } from './screens/plan.js?v=6';
+import { mountReports, updateReports } from './screens/reports.js?v=6';
+import { mountSettings, updateSettings, resetSettingsNav } from './screens/settings.js?v=6';
+import { openTransactionSheet } from './sheets/transaction.js?v=6';
 
 const TABS = [
   { id: 'summary', label: 'Summary', icon: ICONS.pie },

@@ -1,6 +1,6 @@
-import { parseAmount, centsToInput, getCurrencySymbol } from '../model.js';
-import { getState, upsertBudget, deleteBudget } from '../store.js';
-import { openSheet, openActionSheet, showToast, escapeHTML } from '../ui.js';
+import { parseAmount, centsToInput, getCurrencySymbol } from '../model.js?v=6';
+import { getState, upsertBudget, deleteBudget } from '../store.js?v=6';
+import { openSheet, openActionSheet, showToast, escapeHTML } from '../ui.js?v=6';
 
 function sanitizeDecimalInput(raw) {
   let cleaned = raw.replace(/[^0-9.]/g, '');

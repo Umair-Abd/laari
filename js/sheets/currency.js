@@ -1,6 +1,6 @@
-import { getCurrencyList } from '../model.js';
-import { ICONS } from '../icons.js';
-import { openSheet, escapeHTML } from '../ui.js';
+import { getCurrencyList } from '../model.js?v=6';
+import { ICONS } from '../icons.js?v=6';
+import { openSheet, escapeHTML } from '../ui.js?v=6';
 
 export function openCurrencySheet(currentCode, onSelect) {
   const allCurrencies = getCurrencyList();

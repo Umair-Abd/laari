@@ -4,16 +4,16 @@ import {
   parseSignedAmount,
   centsToInput,
   getCurrencySymbol,
-} from '../model.js';
+} from '../model.js?v=6';
 import {
   getState,
   upsertAccount,
   deleteAccount,
   countAccountTransactions,
-} from '../store.js';
-import { ICONS } from '../icons.js';
-import { openSheet, openAlert, showToast, escapeHTML, glyphHTML } from '../ui.js';
-import { openCurrencySheet } from './currency.js';
+} from '../store.js?v=6';
+import { ICONS } from '../icons.js?v=6';
+import { openSheet, openAlert, showToast, escapeHTML, glyphHTML } from '../ui.js?v=6';
+import { openCurrencySheet } from './currency.js?v=6';
 
 function sanitizeSignedDecimal(raw) {
   const trimmed = raw.trim();

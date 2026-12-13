@@ -6,7 +6,7 @@ import {
   todayISO,
   ordinalDay,
   rateFor,
-} from '../model.js';
+} from '../model.js?v=6';
 import {
   getState,
   getDerived,
@@ -14,8 +14,8 @@ import {
   replaceState,
   loadSampleData,
   eraseAll,
-} from '../store.js';
-import { refreshRates } from '../rates.js';
+} from '../store.js?v=6';
+import { refreshRates } from '../rates.js?v=6';
 import {
   isCryptoAvailable,
   isFaceIdAvailable,
@@ -26,8 +26,8 @@ import {
   disableFaceId,
   openPasscodeSetup,
   openPasscodeVerify,
-} from '../lock.js';
-import { ICONS } from '../icons.js';
+} from '../lock.js?v=6';
+import { ICONS } from '../icons.js?v=6';
 import {
   setupNavScroll,
   PushNavigator,
@@ -39,11 +39,11 @@ import {
   exportFile,
   escapeHTML,
   glyphHTML,
-} from '../ui.js';
-import { openCurrencySheet } from '../sheets/currency.js';
-import { openAccountSheet } from '../sheets/account.js';
-import { openCategorySheet } from '../sheets/category.js';
-import { openManualRateSheet } from '../sheets/rate.js';
+} from '../ui.js?v=6';
+import { openCurrencySheet } from '../sheets/currency.js?v=6';
+import { openAccountSheet } from '../sheets/account.js?v=6';
+import { openCategorySheet } from '../sheets/category.js?v=6';
+import { openManualRateSheet } from '../sheets/rate.js?v=6';
 
 let bodyEl = null;
 let pushNav = null;

@@ -14,7 +14,7 @@ import {
   compareISO,
   ordinalDay,
   getCurrencySymbol,
-} from '../model.js';
+} from '../model.js?v=6';
 import {
   getState,
   upsertLoan,
@@ -22,9 +22,9 @@ import {
   recordLoanPayment,
   undoLoanPayment,
   deleteLoanPayment,
-} from '../store.js';
-import { ICONS } from '../icons.js';
-import { renderActivityRing } from '../charts.js';
+} from '../store.js?v=6';
+import { ICONS } from '../icons.js?v=6';
+import { renderActivityRing } from '../charts.js?v=6';
 import {
   openSheet,
   openAlert,
@@ -33,8 +33,8 @@ import {
   showToast,
   escapeHTML,
   glyphHTML,
-} from '../ui.js';
-import { openCurrencySheet } from './currency.js';
+} from '../ui.js?v=6';
+import { openCurrencySheet } from './currency.js?v=6';
 
 function sanitizeDecimal(raw) {
   let cleaned = raw.replace(/[^0-9.]/g, '');
