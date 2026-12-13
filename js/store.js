@@ -5,6 +5,10 @@ import {
   materializeRecurring,
   computeNextDateAfterEdit,
   nextOccurrence,
+  addMonthsClamped,
+  splitInstallment,
+  loanStatus,
+  formatMoney,
   normalizeTransactions,
   makeConverter,
   periodKeyOf,
@@ -560,6 +564,246 @@ export function deleteDebtEntry(debtId, entryId) {
   commit({ ...cur, debts });
 }
 
+// --- Bank Loans ---
+
+export function upsertLoan({
+  id,
+  name,
+  lender,
+  emoji,
+  color,
+  currency,
+  principal,
+  apr,
+  termMonths,
+  emi,
+  startDate,
+  dueDay,
+  nextDueDate,
+  accountId,
+  categoryId,
+  note,
+}) {
+  const cur = getState();
+  const now = new Date().toISOString();
+  const cleanName = name.trim();
+  const cleanLender = (lender || '').trim();
+  const cleanEmoji = (emoji || '🏛️').trim();
+  const cleanDueDay = clampStartDay(dueDay || 1);
+
+  if (id) {
+    const loans = (cur.loans || []).map((l) => {
+      if (l.id !== id) return l;
+      const hasPayments = (l.payments || []).length > 0;
+      return {
+        ...l,
+        name: cleanName,
+        lender: cleanLender,
+        emoji: cleanEmoji,
+        color: color || l.color,
+        currency: hasPayments ? l.currency : (currency || l.currency || cur.settings.currency),
+        principal,
+        apr,
+        termMonths,
+        emi,
+        startDate: startDate || l.startDate,
+        dueDay: cleanDueDay,
+        nextDueDate: nextDueDate === undefined ? l.nextDueDate : nextDueDate,
+        accountId: accountId || null,
+        categoryId: categoryId || l.categoryId || 'cat-exp-bills',
+        note: (note || '').trim(),
+        updatedAt: now,
+      };
+    });
+    commit({ ...cur, loans });
+  } else {
+    const loan = {
+      id: generateId(),
+      name: cleanName,
+      lender: cleanLender,
+      emoji: cleanEmoji,
+      color: color || 'indigo',
+      currency: currency || cur.settings.currency,
+      principal,
+      apr,
+      termMonths,
+      emi,
+      startDate: startDate || todayISO(),
+      dueDay: cleanDueDay,
+      nextDueDate: nextDueDate || addMonthsClamped(startDate || todayISO(), 1, cleanDueDay),
+      accountId: accountId || null,
+      categoryId: categoryId || 'cat-exp-bills',
+      note: (note || '').trim(),
+      payments: [],
+      createdAt: now,
+      updatedAt: now,
+    };
+    commit({ ...cur, loans: [...(cur.loans || []), loan] });
+  }
+}
+
+export function deleteLoan(id) {
+  const cur = getState();
+  commit({ ...cur, loans: (cur.loans || []).filter((l) => l.id !== id) });
+}
+
+export function recordLoanPayment(loanId, {
+  type = 'installment',
+  date = todayISO(),
+  amount,
+  accountId,
+  categoryId,
+  note = '',
+}) {
+  const cur = getState();
+  const loan = (cur.loans || []).find((l) => l.id === loanId);
+  if (!loan) return null;
+
+  const st = loanStatus(loan, date);
+  if (st.paidOff) return null;
+
+  let principalPaid;
+  let interestPaid;
+  let totalPaid;
+  if (type === 'prepayment') {
+    principalPaid = Math.min(st.remaining, amount);
+    interestPaid = 0;
+    totalPaid = principalPaid;
+  } else {
+    const split = splitInstallment(st.remaining, loan.apr || 0, amount);
+    totalPaid = split.total;
+    principalPaid = split.principalPaid;
+    interestPaid = split.interestPaid;
+  }
+
+  if (totalPaid <= 0) return null;
+
+  const now = new Date().toISOString();
+  const newRemaining = Math.max(0, st.remaining - principalPaid);
+  const prevNextDate = loan.nextDueDate;
+  let nextDueDate = prevNextDate;
+  if (newRemaining === 0) {
+    nextDueDate = null;
+  } else if (type === 'installment' && prevNextDate) {
+    nextDueDate = addMonthsClamped(prevNextDate, 1, loan.dueDay || 1);
+  }
+
+  const acc = accountId ? cur.accounts.find((a) => a.id === accountId) : null;
+  let createdTx = null;
+  if (acc) {
+    const breakdownText = `Principal ${formatMoney(principalPaid, loan.currency)}${interestPaid > 0 ? ` · Interest ${formatMoney(interestPaid, loan.currency)}` : ''}`;
+    const fullNote = note.trim() ? `${breakdownText}\n${note.trim()}` : breakdownText;
+    createdTx = {
+      id: generateId(),
+      type: 'expense',
+      amount: totalPaid,
+      categoryId: categoryId || loan.categoryId || 'cat-exp-bills',
+      accountId: acc.id,
+      toAccountId: null,
+      toAmount: null,
+      date,
+      title: `${loan.name} (${type === 'prepayment' ? 'Prepayment' : 'EMI'})`,
+      note: fullNote,
+      tags: ['loan'],
+      splits: null,
+      repeat: 'never',
+      autoPost: true,
+      anchorDay: null,
+      nextDate: null,
+      seriesId: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+  }
+
+  const payment = {
+    id: generateId(),
+    type: type === 'prepayment' ? 'prepayment' : 'installment',
+    date,
+    amount: totalPaid,
+    principalPaid,
+    interestPaid,
+    txId: createdTx ? createdTx.id : null,
+    note: note.trim(),
+  };
+
+  const loans = (cur.loans || []).map((l) =>
+    l.id === loanId
+      ? { ...l, nextDueDate, payments: [...(l.payments || []), payment], updatedAt: now }
+      : l
+  );
+  const transactions = createdTx ? [...cur.transactions, createdTx] : cur.transactions;
+  commit({ ...cur, loans, transactions });
+  return { paymentId: payment.id, createdTxId: createdTx ? createdTx.id : null, prevNextDate };
+}
+
+export function undoLoanPayment(loanId, { paymentId, createdTxId, prevNextDate }) {
+  const cur = getState();
+  const now = new Date().toISOString();
+  const loans = (cur.loans || []).map((l) =>
+    l.id === loanId
+      ? {
+          ...l,
+          nextDueDate: prevNextDate,
+          payments: (l.payments || []).filter((p) => p.id !== paymentId),
+          updatedAt: now,
+        }
+      : l
+  );
+  const transactions = createdTxId
+    ? cur.transactions.filter((t) => t.id !== createdTxId)
+    : cur.transactions;
+  commit({ ...cur, loans, transactions });
+}
+
+export function deleteLoanPayment(loanId, paymentId) {
+  const cur = getState();
+  const loan = (cur.loans || []).find((l) => l.id === loanId);
+  if (!loan) return;
+  const target = (loan.payments || []).find((p) => p.id === paymentId);
+  if (!target) return;
+
+  const now = new Date().toISOString();
+  const nextPayments = (loan.payments || []).filter((p) => p.id !== paymentId);
+  let nextDueDate = loan.nextDueDate;
+  if (!nextDueDate) {
+    const today = todayISO();
+    const curDue = `${today.slice(0, 7)}-${String(clampStartDay(loan.dueDay || 1)).padStart(2, '0')}`;
+    nextDueDate = curDue >= today ? curDue : addMonthsClamped(curDue, 1, loan.dueDay || 1);
+  }
+
+  const loans = (cur.loans || []).map((l) =>
+    l.id === loanId ? { ...l, nextDueDate, payments: nextPayments, updatedAt: now } : l
+  );
+  const transactions = target.txId
+    ? cur.transactions.filter((t) => t.id !== target.txId)
+    : cur.transactions;
+  commit({ ...cur, loans, transactions });
+}
+
+export function skipLoanInstallment(loanId) {
+  const cur = getState();
+  const loan = (cur.loans || []).find((l) => l.id === loanId);
+  if (!loan || !loan.nextDueDate) return null;
+  const now = new Date().toISOString();
+  const prevNextDate = loan.nextDueDate;
+  const advanced = addMonthsClamped(prevNextDate, 1, loan.dueDay || 1);
+  const loans = (cur.loans || []).map((l) =>
+    l.id === loanId ? { ...l, nextDueDate: advanced, updatedAt: now } : l
+  );
+  commit({ ...cur, loans });
+  return { prevNextDate };
+}
+
+export function undoSkipLoanInstallment(loanId, prevNextDate) {
+  const cur = getState();
+  const now = new Date().toISOString();
+  const loans = (cur.loans || []).map((l) =>
+    l.id === loanId ? { ...l, nextDueDate: prevNextDate, updatedAt: now } : l
+  );
+  commit({ ...cur, loans });
+}
+
 // --- Accounts ---
 
 export function countAccountTransactions(accountId) {
@@ -619,10 +863,13 @@ export function deleteAccount(id) {
     entries: d.entries.map((e) => (e.accountId === id ? { ...e, accountId: null } : e)),
     updatedAt: now,
   }));
+  const loans = (cur.loans || []).map((l) =>
+    l.accountId === id ? { ...l, accountId: null, updatedAt: now } : l
+  );
   if (uiState.activity.accountId === id) {
     uiState.activity.accountId = null;
   }
-  commit({ ...cur, accounts, transactions, debts });
+  commit({ ...cur, accounts, transactions, debts, loans });
   return { ok: true, removedTxs };
 }
 
@@ -664,6 +911,9 @@ export function deleteCategory(id) {
   const otherId = other ? other.id : null;
 
   const categories = cur.categories.filter((c) => c.id !== id);
+  const loans = (cur.loans || []).map((l) =>
+    l.categoryId === id ? { ...l, categoryId: otherId || 'cat-exp-bills', updatedAt: now } : l
+  );
   const transactions = cur.transactions.map((t) => {
     let changed = false;
     let categoryId = t.categoryId;
@@ -695,7 +945,7 @@ export function deleteCategory(id) {
     uiState.activity.categoryId = null;
   }
 
-  commit({ ...cur, categories, transactions, budgets });
+  commit({ ...cur, categories, transactions, budgets, loans });
   return { ok: true };
 }
 

@@ -756,10 +756,37 @@ export function billsList(state, today = todayISO()) {
     }
     items.push({
       ...tx,
+      source: 'tx',
+      currency: txCurrency(tx, state),
       daysUntil,
       status,
     });
   }
+
+  for (const loan of state.loans || []) {
+    const st = loanStatus(loan, today);
+    if (st.paidOff || !loan.nextDueDate) continue;
+    const daysUntil = daysBetween(today, loan.nextDueDate);
+    const status = daysUntil < 0 ? 'overdue' : daysUntil <= 7 ? 'due-soon' : 'upcoming';
+    items.push({
+      id: `loan-bill-${loan.id}`,
+      source: 'loan',
+      loanId: loan.id,
+      title: loan.name,
+      lender: loan.lender || '',
+      emoji: loan.emoji || '🏛️',
+      color: loan.color || 'indigo',
+      amount: st.nextPayment.total,
+      currency: loan.currency || state.settings?.currency || 'USD',
+      categoryId: loan.categoryId || 'cat-exp-bills',
+      nextDate: loan.nextDueDate,
+      repeat: 'monthly',
+      autoPost: false,
+      daysUntil,
+      status,
+    });
+  }
+
   items.sort((a, b) => compareISO(a.nextDate, b.nextDate));
   return items;
 }
@@ -1049,6 +1076,156 @@ export function debtTotals(debts, fx = (c) => c) {
   return { owedToMe, iOwe };
 }
 
+// --- Bank Loans & Amortization ---
+
+export function computeMonthlyEMI(principalCents, apr, termMonths) {
+  if (!Number.isFinite(principalCents) || principalCents <= 0) return 0;
+  const n = Math.trunc(termMonths);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  if (!apr || apr <= 0) {
+    return Math.round(principalCents / n);
+  }
+  const r = (apr / 100) / 12;
+  const factor = Math.pow(1 + r, n);
+  if (!Number.isFinite(factor) || factor === 1) {
+    return Math.round(principalCents / n);
+  }
+  return Math.round(principalCents * ((r * factor) / (factor - 1)));
+}
+
+export function splitInstallment(remainingPrincipal, apr, paymentAmount) {
+  if (!Number.isFinite(remainingPrincipal) || remainingPrincipal <= 0) {
+    return { total: 0, principalPaid: 0, interestPaid: 0 };
+  }
+  const pay = Math.max(0, Math.round(paymentAmount || 0));
+  const monthlyInterest = apr > 0 ? Math.round(remainingPrincipal * ((apr / 100) / 12)) : 0;
+  const payoffTotal = remainingPrincipal + monthlyInterest;
+  if (pay >= payoffTotal) {
+    return { total: payoffTotal, principalPaid: remainingPrincipal, interestPaid: monthlyInterest };
+  }
+  const interestPaid = Math.min(pay, monthlyInterest);
+  const principalPaid = Math.min(remainingPrincipal, Math.max(0, pay - interestPaid));
+  return { total: pay, principalPaid, interestPaid };
+}
+
+function simulateLoanSchedule(startPrincipal, apr, emi, startIso, dueDay) {
+  let rem = startPrincipal;
+  let totalInterest = 0;
+  let months = 0;
+  let curDate = startIso;
+  const MAX_ITER = 600;
+
+  while (rem > 0 && months < MAX_ITER) {
+    const monthlyInt = apr > 0 ? Math.round(rem * ((apr / 100) / 12)) : 0;
+    if (emi <= monthlyInt) {
+      return { negativeAmortization: true, months: null, totalInterest: null, payoffDate: null };
+    }
+    const split = splitInstallment(rem, apr, emi);
+    if (split.principalPaid <= 0) {
+      return { negativeAmortization: true, months: null, totalInterest: null, payoffDate: null };
+    }
+    rem -= split.principalPaid;
+    totalInterest += split.interestPaid;
+    months += 1;
+    if (rem > 0) {
+      curDate = addMonthsClamped(curDate, 1, dueDay);
+    }
+  }
+
+  return {
+    negativeAmortization: false,
+    months,
+    totalInterest,
+    payoffDate: curDate,
+  };
+}
+
+export function loanStatus(loan, today = todayISO()) {
+  let totalPrincipalPaid = 0;
+  let totalInterestPaid = 0;
+  for (const p of loan.payments || []) {
+    totalPrincipalPaid += p.principalPaid || 0;
+    totalInterestPaid += p.interestPaid || 0;
+  }
+
+  const remaining = Math.max(0, (loan.principal || 0) - totalPrincipalPaid);
+  const paidOff = remaining === 0;
+  const pctPaid = loan.principal > 0 ? Math.min(100, (totalPrincipalPaid / loan.principal) * 100) : 100;
+  const nextPayment = paidOff
+    ? { total: 0, principalPaid: 0, interestPaid: 0 }
+    : splitInstallment(remaining, loan.apr || 0, loan.emi || 0);
+
+  if (paidOff) {
+    return {
+      remaining: 0,
+      totalPrincipalPaid,
+      totalInterestPaid,
+      pctPaid: 100,
+      paidOff: true,
+      nextPayment,
+      monthsRemaining: 0,
+      remainingInterest: 0,
+      payoffDate: null,
+      interestSaved: 0,
+      negativeAmortization: false,
+    };
+  }
+
+  const anchorDay = loan.dueDay || (isValidISO(loan.startDate) ? parseISO(loan.startDate).d : 1);
+  const nextIso = isValidISO(loan.nextDueDate) ? loan.nextDueDate : today;
+  const remSim = simulateLoanSchedule(remaining, loan.apr || 0, loan.emi || 0, nextIso, anchorDay);
+
+  if (remSim.negativeAmortization) {
+    return {
+      remaining,
+      totalPrincipalPaid,
+      totalInterestPaid,
+      pctPaid,
+      paidOff: false,
+      nextPayment,
+      monthsRemaining: null,
+      remainingInterest: null,
+      payoffDate: null,
+      interestSaved: 0,
+      negativeAmortization: true,
+    };
+  }
+
+  let interestSaved = 0;
+  const baseSim = simulateLoanSchedule(loan.principal || 0, loan.apr || 0, loan.emi || 0, isValidISO(loan.startDate) ? loan.startDate : today, anchorDay);
+  if (!baseSim.negativeAmortization && baseSim.totalInterest !== null) {
+    interestSaved = Math.max(0, baseSim.totalInterest - (totalInterestPaid + remSim.totalInterest));
+  }
+
+  return {
+    remaining,
+    totalPrincipalPaid,
+    totalInterestPaid,
+    pctPaid,
+    paidOff: false,
+    nextPayment,
+    monthsRemaining: remSim.months,
+    remainingInterest: remSim.totalInterest,
+    payoffDate: remSim.payoffDate,
+    interestSaved,
+    negativeAmortization: false,
+  };
+}
+
+export function loanTotals(loans, fx = (c) => c) {
+  let totalRemaining = 0;
+  let monthlyObligation = 0;
+  let activeCount = 0;
+  for (const loan of loans || []) {
+    const st = loanStatus(loan);
+    if (st.paidOff) continue;
+    activeCount += 1;
+    totalRemaining += fx(st.remaining, loan.currency);
+    monthlyObligation += fx(st.nextPayment.total, loan.currency);
+  }
+  return { totalRemaining, monthlyObligation, activeCount };
+}
+
 // --- Validation & search ---
 
 export function validateTransaction(draft, state) {
@@ -1263,6 +1440,7 @@ export function createDefaultState(currency = guessCurrency()) {
     budgets: [],
     goals: [],
     debts: [],
+    loans: [],
   };
 }
 
@@ -1538,6 +1716,58 @@ export function validateBackup(obj) {
     }
   }
 
+  // Loans (drop malformed entries)
+  const loans = [];
+  if (Array.isArray(obj.loans)) {
+    for (const l of obj.loans) {
+      if (!l || typeof l !== 'object' || typeof l.name !== 'string' || !l.name.trim()) continue;
+      if (!Number.isInteger(l.principal) || l.principal <= 0 || l.principal > MAX_CENTS) continue;
+      if (!Number.isInteger(l.emi) || l.emi <= 0 || l.emi > MAX_CENTS) continue;
+      const apr = typeof l.apr === 'number' && Number.isFinite(l.apr) && l.apr >= 0 ? l.apr : 0;
+      const termMonths = Number.isInteger(l.termMonths) && l.termMonths >= 1 && l.termMonths <= 600 ? l.termMonths : 12;
+      const payments = [];
+      if (Array.isArray(l.payments)) {
+        for (const p of l.payments) {
+          if (!p || typeof p !== 'object' || !isValidISO(p.date)) continue;
+          if (!Number.isInteger(p.amount) || p.amount <= 0 || p.amount > MAX_CENTS) continue;
+          if (!Number.isInteger(p.principalPaid) || p.principalPaid < 0) continue;
+          if (!Number.isInteger(p.interestPaid) || p.interestPaid < 0) continue;
+          payments.push({
+            id: typeof p.id === 'string' && p.id ? p.id : generateId(),
+            type: p.type === 'prepayment' ? 'prepayment' : 'installment',
+            date: p.date,
+            amount: p.amount,
+            principalPaid: p.principalPaid,
+            interestPaid: p.interestPaid,
+            txId: typeof p.txId === 'string' ? p.txId : null,
+            note: typeof p.note === 'string' ? p.note : '',
+          });
+        }
+      }
+      loans.push({
+        id: typeof l.id === 'string' && l.id ? l.id : generateId(),
+        name: l.name.trim(),
+        lender: typeof l.lender === 'string' ? l.lender.trim() : '',
+        emoji: typeof l.emoji === 'string' && l.emoji.trim() ? l.emoji.trim() : '🏛️',
+        color: validColor(l.color, 'indigo'),
+        currency: CURRENCIES.includes(l.currency) ? l.currency : mainCurrency,
+        principal: l.principal,
+        apr,
+        termMonths,
+        emi: l.emi,
+        startDate: typeof l.startDate === 'string' && isValidISO(l.startDate) ? l.startDate : todayISO(),
+        dueDay: clampStartDay(l.dueDay ?? 1),
+        nextDueDate: typeof l.nextDueDate === 'string' && isValidISO(l.nextDueDate) ? l.nextDueDate : null,
+        accountId: typeof l.accountId === 'string' && accIds.has(l.accountId) ? l.accountId : null,
+        categoryId: typeof l.categoryId === 'string' && catIds.has(l.categoryId) ? l.categoryId : 'cat-exp-bills',
+        note: typeof l.note === 'string' ? l.note : '',
+        payments,
+        createdAt: typeof l.createdAt === 'string' ? l.createdAt : now,
+        updatedAt: typeof l.updatedAt === 'string' ? l.updatedAt : now,
+      });
+    }
+  }
+
   return {
     ok: true,
     error: null,
@@ -1550,6 +1780,7 @@ export function validateBackup(obj) {
       budgets,
       goals,
       debts,
+      loans,
     },
   };
 }
@@ -1853,6 +2084,63 @@ export function createSampleData(baseState, today = todayISO()) {
       dueDate: addDays(today, 20),
       entries: [
         { id: generateId(), type: 'principal', amount: 35000, date: addDays(today, -9), accountId: null, note: 'Weekend trip' },
+      ],
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+
+  // Sample Bank Loan: Car Loan (MVR 150,000, 9.5% APR, 60 months, 2 recorded installments, next due in 4 days)
+  const carPrincipal = 15000000;
+  const carApr = 9.5;
+  const carTerm = 60;
+  const carEmi = computeMonthlyEMI(carPrincipal, carApr, carTerm);
+  const carNextDue = addDays(today, 4);
+  const carDueDay = clampStartDay(parseISO(carNextDue).d);
+  const p1Date = addMonthsClamped(carNextDue, -2, carDueDay);
+  const p2Date = addMonthsClamped(carNextDue, -1, carDueDay);
+  const p1Split = splitInstallment(carPrincipal, carApr, carEmi);
+  const p2Split = splitInstallment(carPrincipal - p1Split.principalPaid, carApr, carEmi);
+
+  fresh.loans = [
+    {
+      id: generateId(),
+      name: 'Car Loan',
+      lender: 'Bank of Maldives',
+      emoji: '🚗',
+      color: 'indigo',
+      currency,
+      principal: carPrincipal,
+      apr: carApr,
+      termMonths: carTerm,
+      emi: carEmi,
+      startDate: p1Date,
+      dueDay: carDueDay,
+      nextDueDate: carNextDue,
+      accountId: 'acc-bank',
+      categoryId: 'cat-exp-bills',
+      note: 'Auto financing',
+      payments: [
+        {
+          id: generateId(),
+          type: 'installment',
+          date: p1Date,
+          amount: p1Split.total,
+          principalPaid: p1Split.principalPaid,
+          interestPaid: p1Split.interestPaid,
+          txId: null,
+          note: 'Installment #1',
+        },
+        {
+          id: generateId(),
+          type: 'installment',
+          date: p2Date,
+          amount: p2Split.total,
+          principalPaid: p2Split.principalPaid,
+          interestPaid: p2Split.interestPaid,
+          txId: null,
+          note: 'Installment #2',
+        },
       ],
       createdAt: now,
       updatedAt: now,

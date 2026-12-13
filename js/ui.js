@@ -32,7 +32,7 @@ export function setupNavScroll(scrollEl, navEl) {
  */
 export function createSegmentedControl({ options, value, onChange, ariaLabel = 'Filter' }) {
   const root = document.createElement('div');
-  root.className = 'segmented';
+  root.className = `segmented${options.length >= 5 ? ' is-compact' : ''}`;
   root.setAttribute('role', 'tablist');
   if (ariaLabel) root.setAttribute('aria-label', ariaLabel);
 

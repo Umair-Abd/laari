@@ -36,6 +36,10 @@ import {
   goalProgress,
   debtBalance,
   debtTotals,
+  computeMonthlyEMI,
+  splitInstallment,
+  loanStatus,
+  loanTotals,
   validateTransaction,
   searchMatch,
   toCSV,
@@ -632,4 +636,90 @@ test('calendarMonthGrid and formatDatePill', () => {
   assert.equal(formatDatePill('2026-12-13', '2026-12-13'), 'Today · 13 Dec');
   assert.equal(formatDatePill('2026-12-12', '2026-12-13'), 'Yesterday · 12 Dec');
   assert.equal(formatDatePill('2026-11-15', '2026-12-13'), '15 Nov 2026');
+});
+
+test('computeMonthlyEMI and splitInstallment handle standard APR, 0% APR, and final payoff capping', () => {
+  // 100,000.00 at 12% APR for 12 months => ~8,884.88 (888488 cents)
+  const emi = computeMonthlyEMI(10_000_000, 12, 12);
+  assert.equal(emi, 888488);
+
+  // 0% APR (interest-free): 1,200.00 / 12 = 100.00
+  assert.equal(computeMonthlyEMI(120000, 0, 12), 10000);
+
+  // 1st month split: interest = 10,000,000 * 0.01 = 100,000 cents; principal = 788,488
+  const first = splitInstallment(10_000_000, 12, emi);
+  assert.equal(first.interestPaid, 100000);
+  assert.equal(first.principalPaid, 788488);
+  assert.equal(first.total, emi);
+
+  // Final payoff capping: remaining 50,000 at 12% => interest 500, payoffTotal = 50,500
+  const payoff = splitInstallment(50000, 12, 100000);
+  assert.deepEqual(payoff, { total: 50500, principalPaid: 50000, interestPaid: 500 });
+});
+
+test('loanStatus tracks remaining principal, interestSaved, paidOff, and negativeAmortization', () => {
+  const emi = computeMonthlyEMI(10_000_000, 12, 12);
+  const s1 = splitInstallment(10_000_000, 12, emi);
+  const loan = {
+    id: 'l1',
+    name: 'Personal Loan',
+    currency: 'MVR',
+    principal: 10_000_000,
+    apr: 12,
+    termMonths: 12,
+    emi,
+    startDate: '2026-11-15',
+    dueDay: 15,
+    nextDueDate: '2027-01-15',
+    payments: [
+      { id: 'p1', type: 'installment', date: '2026-12-15', amount: s1.total, principalPaid: s1.principalPaid, interestPaid: s1.interestPaid },
+      { id: 'p2', type: 'prepayment', date: '2026-12-20', amount: 2_000_000, principalPaid: 2_000_000, interestPaid: 0 },
+    ],
+  };
+
+  const st = loanStatus(loan, '2026-12-20');
+  assert.equal(st.remaining, 10_000_000 - s1.principalPaid - 2_000_000);
+  assert.equal(st.paidOff, false);
+  assert.ok(st.interestSaved > 0);
+  assert.equal(st.negativeAmortization, false);
+  assert.ok(st.monthsRemaining > 0 && st.monthsRemaining < 11);
+
+  // Negative amortization when EMI <= monthly interest (100,000)
+  const negLoan = { ...loan, emi: 50000, payments: [] };
+  const negSt = loanStatus(negLoan, '2026-12-20');
+  assert.equal(negSt.negativeAmortization, true);
+  assert.equal(negSt.monthsRemaining, null);
+
+  // Paid off
+  const paidLoan = {
+    ...loan,
+    nextDueDate: null,
+    payments: [{ id: 'p-all', type: 'prepayment', date: '2026-12-20', amount: 10_000_000, principalPaid: 10_000_000, interestPaid: 0 }],
+  };
+  const paidSt = loanStatus(paidLoan, '2026-12-20');
+  assert.equal(paidSt.paidOff, true);
+  assert.equal(paidSt.remaining, 0);
+  assert.equal(paidSt.pctPaid, 100);
+});
+
+test('billsList includes active loans and excludes paid-off loans, and validateBackup handles loans', () => {
+  const sample = createSampleData(createDefaultState('MVR'), '2026-12-13');
+  assert.equal(sample.loans.length, 1);
+
+  const bills = billsList(sample, '2026-12-13');
+  const loanBill = bills.find((b) => b.source === 'loan');
+  assert.ok(loanBill);
+  assert.equal(loanBill.title, 'Car Loan');
+  assert.equal(loanBill.status, 'due-soon');
+
+  const res = validateBackup(sample);
+  assert.equal(res.ok, true);
+  assert.equal(res.state.loans.length, 1);
+
+  // Legacy backup without loans defaults to []
+  const legacy = { ...sample };
+  delete legacy.loans;
+  const resLegacy = validateBackup(legacy);
+  assert.equal(resLegacy.ok, true);
+  assert.deepEqual(resLegacy.state.loans, []);
 });

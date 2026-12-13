@@ -161,6 +161,9 @@ function pushExchangeRatesPage() {
     for (const d of state.debts || []) {
       if (d.currency && d.currency !== main) usedSet.add(d.currency);
     }
+    for (const l of state.loans || []) {
+      if (l.currency && l.currency !== main) usedSet.add(l.currency);
+    }
     const usedCodes = Array.from(usedSet).sort();
 
     let statusText = 'Using approximate built-in rates';

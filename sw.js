@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ledger-v3';
+const CACHE_NAME = 'ledger-v4';
 
 const APP_SHELL = [
   './',
@@ -29,6 +29,7 @@ const APP_SHELL = [
   './js/sheets/currency.js',
   './js/sheets/goal.js',
   './js/sheets/debt.js',
+  './js/sheets/loan.js',
   './js/sheets/rate.js',
   './icons/icon.svg',
   './icons/icon-180.png',
