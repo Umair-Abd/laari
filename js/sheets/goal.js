@@ -9,15 +9,15 @@ import {
   todayISO,
   compareISO,
   getCurrencySymbol,
-} from '../model.js?v=9';
+} from '../model.js?v=10';
 import {
   getState,
   upsertGoal,
   deleteGoal,
   addContribution,
   deleteContribution,
-} from '../store.js?v=9';
-import { renderActivityRing } from '../charts.js?v=9';
+} from '../store.js?v=10';
+import { renderActivityRing } from '../charts.js?v=10';
 import {
   openSheet,
   openAlert,
@@ -27,7 +27,7 @@ import {
   showToast,
   escapeHTML,
   glyphHTML,
-} from '../ui.js?v=9';
+} from '../ui.js?v=10';
 
 function sanitizeDecimal(raw) {
   let cleaned = raw.replace(/[^0-9.]/g, '');

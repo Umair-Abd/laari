@@ -10,11 +10,11 @@ import {
   tagTotals,
   yearSeries,
   formatMoney,
-} from '../model.js?v=9';
-import { getDerived, setReportsState } from '../store.js?v=9';
-import { ICONS } from '../icons.js?v=9';
-import { renderMonthBars } from '../charts.js?v=9';
-import { setupNavScroll, createSegmentedControl, escapeHTML, glyphHTML } from '../ui.js?v=9';
+} from '../model.js?v=10';
+import { getDerived, setReportsState } from '../store.js?v=10';
+import { ICONS } from '../icons.js?v=10';
+import { renderMonthBars } from '../charts.js?v=10';
+import { setupNavScroll, createSegmentedControl, escapeHTML, glyphHTML } from '../ui.js?v=10';
 
 let bodyEl = null;
 let segControl = null;

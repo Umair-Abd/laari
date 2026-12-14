@@ -14,7 +14,7 @@ import {
   formatShortDate,
   formatMonthYearShort,
   txCurrency,
-} from '../model.js?v=9';
+} from '../model.js?v=10';
 import {
   getState,
   getDerived,
@@ -28,8 +28,8 @@ import {
   undoLoanPayment,
   skipLoanInstallment,
   undoSkipLoanInstallment,
-} from '../store.js?v=9';
-import { ICONS } from '../icons.js?v=9';
+} from '../store.js?v=10';
+import { ICONS } from '../icons.js?v=10';
 import {
   setupNavScroll,
   createSegmentedControl,
@@ -37,13 +37,13 @@ import {
   showToast,
   escapeHTML,
   glyphHTML,
-} from '../ui.js?v=9';
-import { renderBudgetsSection } from './budgets.js?v=9';
-import { openBudgetSheet } from '../sheets/budget.js?v=9';
-import { openTransactionSheet } from '../sheets/transaction.js?v=9';
-import { openGoalEditSheet, openGoalDetailSheet } from '../sheets/goal.js?v=9';
-import { openDebtCreateSheet, openDebtDetailSheet } from '../sheets/debt.js?v=9';
-import { openLoanEditSheet, openLoanDetailSheet } from '../sheets/loan.js?v=9';
+} from '../ui.js?v=10';
+import { renderBudgetsSection } from './budgets.js?v=10';
+import { openBudgetSheet } from '../sheets/budget.js?v=10';
+import { openTransactionSheet } from '../sheets/transaction.js?v=10';
+import { openGoalEditSheet, openGoalDetailSheet } from '../sheets/goal.js?v=10';
+import { openDebtCreateSheet, openDebtDetailSheet } from '../sheets/debt.js?v=10';
+import { openLoanEditSheet, openLoanDetailSheet } from '../sheets/loan.js?v=10';
 
 let bodyEl = null;
 let segControl = null;

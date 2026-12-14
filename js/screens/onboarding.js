@@ -1,8 +1,8 @@
-import { getCurrencySymbol } from '../model.js?v=9';
-import { getState, setSettings, loadSampleData } from '../store.js?v=9';
-import { ICONS } from '../icons.js?v=9';
-import { escapeHTML } from '../ui.js?v=9';
-import { openCurrencySheet } from '../sheets/currency.js?v=9';
+import { getCurrencySymbol } from '../model.js?v=10';
+import { getState, setSettings, loadSampleData } from '../store.js?v=10';
+import { ICONS } from '../icons.js?v=10';
+import { escapeHTML } from '../ui.js?v=10';
+import { openCurrencySheet } from '../sheets/currency.js?v=10';
 
 let rootEl = null;
 

@@ -1,11 +1,11 @@
-import { validateBackup } from './model.js?v=9';
+import { validateBackup } from './model.js?v=10';
 import {
   getState,
   onLocalMutation,
   applyRemoteState,
   eraseAll,
-} from './store.js?v=9';
-import { loadFirebase, isFirebaseConfigured } from './firebase.js?v=9';
+} from './store.js?v=10';
+import { loadFirebase, isFirebaseConfigured } from './firebase.js?v=10';
 
 const DIRTY_KEY = 'ledger.syncDirty';
 const PUSH_DEBOUNCE_MS = 800;

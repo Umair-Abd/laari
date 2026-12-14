@@ -8,25 +8,25 @@ import {
   setActivityFilter,
   setPlanSegment,
   eraseAll,
-} from './store.js?v=9';
-import { loadCachedRates, refreshRates } from './rates.js?v=9';
+} from './store.js?v=10';
+import { loadCachedRates, refreshRates } from './rates.js?v=10';
 import {
   loadLockConfig,
   showLockScreen,
   showPrivacyCover,
   hidePrivacyCover,
   isLockVisible,
-} from './lock.js?v=9';
-import { ICONS } from './icons.js?v=9';
-import { showToast } from './ui.js?v=9';
-import { mountOnboarding, updateOnboarding } from './screens/onboarding.js?v=9';
-import { mountSummary, updateSummary } from './screens/summary.js?v=9';
-import { mountActivity, updateActivity } from './screens/activity.js?v=9';
-import { mountPlan, updatePlan } from './screens/plan.js?v=9';
-import { mountReports, updateReports } from './screens/reports.js?v=9';
-import { mountSettings, updateSettings, resetSettingsNav } from './screens/settings.js?v=9';
-import { openTransactionSheet } from './sheets/transaction.js?v=9';
-import { initSync } from './sync.js?v=9';
+} from './lock.js?v=10';
+import { ICONS } from './icons.js?v=10';
+import { showToast } from './ui.js?v=10';
+import { mountOnboarding, updateOnboarding } from './screens/onboarding.js?v=10';
+import { mountSummary, updateSummary } from './screens/summary.js?v=10';
+import { mountActivity, updateActivity } from './screens/activity.js?v=10';
+import { mountPlan, updatePlan } from './screens/plan.js?v=10';
+import { mountReports, updateReports } from './screens/reports.js?v=10';
+import { mountSettings, updateSettings, resetSettingsNav } from './screens/settings.js?v=10';
+import { openTransactionSheet } from './sheets/transaction.js?v=10';
+import { initSync } from './sync.js?v=10';
 
 const TABS = [
   { id: 'summary', label: 'Summary', icon: ICONS.pie },
@@ -46,17 +46,17 @@ function applyTheme(pref) {
     : pref;
   document.documentElement.setAttribute('data-theme', effective);
 
-  const color = effective === 'dark' ? '#000000' : '#F2F2F7';
+  const color = effective === 'dark' ? '#071117' : '#F2F7F4';
   const metaLight = document.getElementById('theme-color-light');
   const metaDark = document.getElementById('theme-color-dark');
   if (pref === 'system') {
     if (metaLight) {
       metaLight.setAttribute('media', '(prefers-color-scheme: light)');
-      metaLight.setAttribute('content', '#F2F2F7');
+      metaLight.setAttribute('content', '#F2F7F4');
     }
     if (metaDark) {
       metaDark.setAttribute('media', '(prefers-color-scheme: dark)');
-      metaDark.setAttribute('content', '#000000');
+      metaDark.setAttribute('content', '#071117');
     }
   } else {
     if (metaLight) {
