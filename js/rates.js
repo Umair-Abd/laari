@@ -1,5 +1,5 @@
-import { setRatesCache } from './store.js?v=8';
-import { showToast } from './ui.js?v=8';
+import { setRatesCache } from './store.js?v=9';
+import { showToast } from './ui.js?v=9';
 
 const RATES_KEY = 'ledger.rates';
 const RATES_URL = 'https://open.er-api.com/v6/latest/USD';

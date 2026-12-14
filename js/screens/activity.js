@@ -6,7 +6,7 @@ import {
   formatDayHeader,
   formatMoney,
   todayISO,
-} from '../model.js?v=8';
+} from '../model.js?v=9';
 import {
   getState,
   getDerived,
@@ -14,8 +14,8 @@ import {
   clearActivityChipFilters,
   deleteTransaction,
   restoreTransaction,
-} from '../store.js?v=8';
-import { ICONS } from '../icons.js?v=8';
+} from '../store.js?v=9';
+import { ICONS } from '../icons.js?v=9';
 import {
   setupNavScroll,
   createSegmentedControl,
@@ -23,8 +23,8 @@ import {
   showToast,
   escapeHTML,
   glyphHTML,
-} from '../ui.js?v=8';
-import { openTransactionSheet } from '../sheets/transaction.js?v=8';
+} from '../ui.js?v=9';
+import { openTransactionSheet } from '../sheets/transaction.js?v=9';
 
 let chipsEl = null;
 let listEl = null;

@@ -1,4 +1,4 @@
-import { formatMoney, formatMonthShort } from './model.js?v=8';
+import { formatMoney, formatMonthShort } from './model.js?v=9';
 
 function escapeAttr(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

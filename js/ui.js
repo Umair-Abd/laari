@@ -1,4 +1,4 @@
-import { ICONS } from './icons.js?v=8';
+import { ICONS } from './icons.js?v=9';
 
 export function escapeHTML(str) {
   if (str === null || str === undefined) return '';
