@@ -5,10 +5,10 @@ import {
   periodKeyOf,
   periodDaysLeft,
   todayISO,
-} from '../model.js?v=10';
-import { ICONS } from '../icons.js?v=10';
-import { renderActivityRing } from '../charts.js?v=10';
-import { escapeHTML, glyphHTML } from '../ui.js?v=10';
+} from '../model.js?v=11';
+import { ICONS } from '../icons.js?v=11';
+import { renderActivityRing } from '../charts.js?v=11';
+import { escapeHTML, glyphHTML } from '../ui.js?v=11';
 
 /**
  * Pure HTML renderer for the Budgets section inside the Plan tab.

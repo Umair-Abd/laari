@@ -7,9 +7,9 @@ import {
   todayISO,
   addDays,
   isValidISO,
-} from './model.js?v=10';
-import { ICONS } from './icons.js?v=10';
-import { escapeHTML } from './ui.js?v=10';
+} from './model.js?v=11';
+import { ICONS } from './icons.js?v=11';
+import { escapeHTML } from './ui.js?v=11';
 
 const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 

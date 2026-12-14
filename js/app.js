@@ -8,25 +8,25 @@ import {
   setActivityFilter,
   setPlanSegment,
   eraseAll,
-} from './store.js?v=10';
-import { loadCachedRates, refreshRates } from './rates.js?v=10';
+} from './store.js?v=11';
+import { loadCachedRates, refreshRates } from './rates.js?v=11';
 import {
   loadLockConfig,
   showLockScreen,
   showPrivacyCover,
   hidePrivacyCover,
   isLockVisible,
-} from './lock.js?v=10';
-import { ICONS } from './icons.js?v=10';
-import { showToast } from './ui.js?v=10';
-import { mountOnboarding, updateOnboarding } from './screens/onboarding.js?v=10';
-import { mountSummary, updateSummary } from './screens/summary.js?v=10';
-import { mountActivity, updateActivity } from './screens/activity.js?v=10';
-import { mountPlan, updatePlan } from './screens/plan.js?v=10';
-import { mountReports, updateReports } from './screens/reports.js?v=10';
-import { mountSettings, updateSettings, resetSettingsNav } from './screens/settings.js?v=10';
-import { openTransactionSheet } from './sheets/transaction.js?v=10';
-import { initSync } from './sync.js?v=10';
+} from './lock.js?v=11';
+import { ICONS } from './icons.js?v=11';
+import { showToast } from './ui.js?v=11';
+import { mountOnboarding, updateOnboarding } from './screens/onboarding.js?v=11';
+import { mountSummary, updateSummary } from './screens/summary.js?v=11';
+import { mountActivity, updateActivity } from './screens/activity.js?v=11';
+import { mountPlan, updatePlan } from './screens/plan.js?v=11';
+import { mountReports, updateReports } from './screens/reports.js?v=11';
+import { mountSettings, updateSettings, resetSettingsNav } from './screens/settings.js?v=11';
+import { openTransactionSheet } from './sheets/transaction.js?v=11';
+import { initSync } from './sync.js?v=11';
 
 const TABS = [
   { id: 'summary', label: 'Summary', icon: ICONS.pie },

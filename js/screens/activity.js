@@ -6,7 +6,7 @@ import {
   formatDayHeader,
   formatMoney,
   todayISO,
-} from '../model.js?v=10';
+} from '../model.js?v=11';
 import {
   getState,
   getDerived,
@@ -14,8 +14,8 @@ import {
   clearActivityChipFilters,
   deleteTransaction,
   restoreTransaction,
-} from '../store.js?v=10';
-import { ICONS } from '../icons.js?v=10';
+} from '../store.js?v=11';
+import { ICONS, GLYPH_ICONS } from '../icons.js?v=11';
 import {
   setupNavScroll,
   createSegmentedControl,
@@ -23,8 +23,8 @@ import {
   showToast,
   escapeHTML,
   glyphHTML,
-} from '../ui.js?v=10';
-import { openTransactionSheet } from '../sheets/transaction.js?v=10';
+} from '../ui.js?v=11';
+import { openTransactionSheet } from '../sheets/transaction.js?v=11';
 
 let chipsEl = null;
 let listEl = null;
@@ -269,7 +269,7 @@ export function updateActivity(state, uiState) {
   if (state.transactions.length === 0) {
     listEl.innerHTML = `
       <div class="empty-state">
-        <div class="empty-icon">🧾</div>
+        <div class="empty-icon">${GLYPH_ICONS['🧾']}</div>
         <h2 class="empty-title">No Transactions</h2>
         <p class="empty-text">Tap the plus button to record your first expense, income, or transfer.</p>
         <button type="button" class="btn-primary" data-action="add-tx">Add Transaction</button>

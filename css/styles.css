@@ -635,6 +635,12 @@ button {
   flex-shrink: 0;
 }
 
+.glyph .icon {
+  width: calc(var(--glyph-size, 32px) * 0.56);
+  height: calc(var(--glyph-size, 32px) * 0.56);
+  display: block;
+}
+
 /* Month Switcher */
 
 .month-switcher {
@@ -1313,9 +1319,20 @@ button {
 }
 
 .empty-icon {
-  font-size: 48px;
-  line-height: 1.1;
-  margin-bottom: 4px;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--ios-blue-tint);
+  color: var(--ios-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.empty-icon .icon {
+  width: 30px;
+  height: 30px;
 }
 
 .empty-title {

@@ -18,7 +18,7 @@ import {
   todayISO,
   parseISO,
   generateId,
-} from './model.js?v=10';
+} from './model.js?v=11';
 
 const STORAGE_KEY = 'ledger.v1';
 const RATES_KEY = 'ledger.rates';

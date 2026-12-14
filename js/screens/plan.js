@@ -14,7 +14,7 @@ import {
   formatShortDate,
   formatMonthYearShort,
   txCurrency,
-} from '../model.js?v=10';
+} from '../model.js?v=11';
 import {
   getState,
   getDerived,
@@ -28,8 +28,8 @@ import {
   undoLoanPayment,
   skipLoanInstallment,
   undoSkipLoanInstallment,
-} from '../store.js?v=10';
-import { ICONS } from '../icons.js?v=10';
+} from '../store.js?v=11';
+import { ICONS, GLYPH_ICONS } from '../icons.js?v=11';
 import {
   setupNavScroll,
   createSegmentedControl,
@@ -37,13 +37,13 @@ import {
   showToast,
   escapeHTML,
   glyphHTML,
-} from '../ui.js?v=10';
-import { renderBudgetsSection } from './budgets.js?v=10';
-import { openBudgetSheet } from '../sheets/budget.js?v=10';
-import { openTransactionSheet } from '../sheets/transaction.js?v=10';
-import { openGoalEditSheet, openGoalDetailSheet } from '../sheets/goal.js?v=10';
-import { openDebtCreateSheet, openDebtDetailSheet } from '../sheets/debt.js?v=10';
-import { openLoanEditSheet, openLoanDetailSheet } from '../sheets/loan.js?v=10';
+} from '../ui.js?v=11';
+import { renderBudgetsSection } from './budgets.js?v=11';
+import { openBudgetSheet } from '../sheets/budget.js?v=11';
+import { openTransactionSheet } from '../sheets/transaction.js?v=11';
+import { openGoalEditSheet, openGoalDetailSheet } from '../sheets/goal.js?v=11';
+import { openDebtCreateSheet, openDebtDetailSheet } from '../sheets/debt.js?v=11';
+import { openLoanEditSheet, openLoanDetailSheet } from '../sheets/loan.js?v=11';
 
 let bodyEl = null;
 let segControl = null;
@@ -241,7 +241,7 @@ function renderBillsSection(state, derived) {
   if (bills.length === 0) {
     return `
       <div class="empty-state">
-        <div class="empty-icon">🧾</div>
+        <div class="empty-icon">${GLYPH_ICONS['🧾']}</div>
         <h2 class="empty-title">No Recurring Bills</h2>
         <p class="empty-text">Track rent, utilities, and subscriptions with due dates and one-tap Mark as Paid.</p>
         <button type="button" class="btn-primary" data-action="add-bill">Add Bill</button>

@@ -16,12 +16,12 @@ import {
   shiftMonth,
   compareISO,
   txCurrency,
-} from '../model.js?v=10';
-import { getState, getDerived, setViewMonth } from '../store.js?v=10';
-import { ICONS } from '../icons.js?v=10';
-import { renderDonutChart, renderSixMonthBars } from '../charts.js?v=10';
-import { setupNavScroll, escapeHTML, glyphHTML } from '../ui.js?v=10';
-import { openTransactionSheet } from '../sheets/transaction.js?v=10';
+} from '../model.js?v=11';
+import { getState, getDerived, setViewMonth } from '../store.js?v=11';
+import { ICONS, GLYPH_ICONS } from '../icons.js?v=11';
+import { renderDonutChart, renderSixMonthBars } from '../charts.js?v=11';
+import { setupNavScroll, escapeHTML, glyphHTML } from '../ui.js?v=11';
+import { openTransactionSheet } from '../sheets/transaction.js?v=11';
 
 let bodyEl = null;
 let appCtx = null;
@@ -145,7 +145,7 @@ export function updateSummary(state, uiState) {
   if (state.transactions.length === 0) {
     bodyEl.innerHTML = `
       <div class="empty-state">
-        <div class="empty-icon">💳</div>
+        <div class="empty-icon">${GLYPH_ICONS['💳']}</div>
         <h2 class="empty-title">No Transactions Yet</h2>
         <p class="empty-text">Add your first expense, income, or transfer to see your balance, spending breakdown, and trends.</p>
         <button type="button" class="btn-primary" data-action="add-tx">Add Transaction</button>

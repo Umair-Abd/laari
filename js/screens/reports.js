@@ -10,11 +10,11 @@ import {
   tagTotals,
   yearSeries,
   formatMoney,
-} from '../model.js?v=10';
-import { getDerived, setReportsState } from '../store.js?v=10';
-import { ICONS } from '../icons.js?v=10';
-import { renderMonthBars } from '../charts.js?v=10';
-import { setupNavScroll, createSegmentedControl, escapeHTML, glyphHTML } from '../ui.js?v=10';
+} from '../model.js?v=11';
+import { getDerived, setReportsState } from '../store.js?v=11';
+import { ICONS } from '../icons.js?v=11';
+import { renderMonthBars } from '../charts.js?v=11';
+import { setupNavScroll, createSegmentedControl, escapeHTML, glyphHTML } from '../ui.js?v=11';
 
 let bodyEl = null;
 let segControl = null;
@@ -191,7 +191,7 @@ export function updateReports(state, uiState) {
     bodyEl.innerHTML = `
       ${switcherHTML}
       <div class="empty-state">
-        <div class="empty-icon">📊</div>
+        <div class="empty-icon">${ICONS.chartBar}</div>
         <h2 class="empty-title">No Activity</h2>
         <p class="empty-text">There are no transactions recorded for ${escapeHTML(periodLabel)}.</p>
       </div>

@@ -1,4 +1,4 @@
-import { ICONS } from './icons.js?v=10';
+import { ICONS, GLYPH_ICONS } from './icons.js?v=11';
 
 export function escapeHTML(str) {
   if (str === null || str === undefined) return '';
@@ -13,7 +13,8 @@ export function escapeHTML(str) {
 export function glyphHTML(emoji, color = 'blue', size = 32) {
   const safeColor = escapeHTML(color || 'gray');
   const style = `--glyph-size:${size}px; background:var(--ios-${safeColor}-tint); color:var(--ios-${safeColor});`;
-  return `<span class="glyph" style="${style}" aria-hidden="true">${escapeHTML(emoji || '•')}</span>`;
+  const inner = GLYPH_ICONS[emoji] || escapeHTML(emoji || '•');
+  return `<span class="glyph" style="${style}" aria-hidden="true">${inner}</span>`;
 }
 
 /**
