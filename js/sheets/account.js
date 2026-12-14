@@ -4,16 +4,16 @@ import {
   parseSignedAmount,
   centsToInput,
   getCurrencySymbol,
-} from '../model.js?v=7';
+} from '../model.js?v=8';
 import {
   getState,
   upsertAccount,
   deleteAccount,
   countAccountTransactions,
-} from '../store.js?v=7';
-import { ICONS } from '../icons.js?v=7';
-import { openSheet, openAlert, showToast, escapeHTML, glyphHTML } from '../ui.js?v=7';
-import { openCurrencySheet } from './currency.js?v=7';
+} from '../store.js?v=8';
+import { ICONS } from '../icons.js?v=8';
+import { openSheet, openAlert, showToast, escapeHTML, glyphHTML } from '../ui.js?v=8';
+import { openCurrencySheet } from './currency.js?v=8';
 
 function sanitizeSignedDecimal(raw) {
   const trimmed = raw.trim();
@@ -142,7 +142,7 @@ export function openAccountSheet(existingAccount = null) {
           if (cur.accounts.length <= 1) {
             openAlert({
               title: 'Cannot Delete Account',
-              message: 'You must keep at least one account in Ledger.',
+              message: 'You must keep at least one account in Laari.',
               buttons: [{ label: 'OK', role: 'cancel' }],
             });
             return;

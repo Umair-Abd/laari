@@ -4,12 +4,12 @@ import {
   signUpWithEmail,
   sendPasswordReset,
   translateFirebaseError,
-} from '../sync.js?v=7';
+} from '../sync.js?v=8';
 import {
   openSheet,
   createSegmentedControl,
   showToast,
-} from '../ui.js?v=7';
+} from '../ui.js?v=8';
 
 const GOOGLE_G_SVG = `
   <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">

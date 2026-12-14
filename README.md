@@ -1,6 +1,6 @@
-# Ledger 2.0
+# Laari 2.0
 
-**Ledger** is a private, offline-first mobile finance tracker crafted with Apple's iOS design language. Zero frameworks, zero build steps, zero npm dependencies — all financial data stays on your device in `localStorage`.
+**Laari** is a private, offline-first mobile finance tracker crafted with Apple's iOS design language. Zero frameworks, zero build steps, zero npm dependencies — all financial data stays on your device in `localStorage`, with optional Firebase cloud sync.
 
 ## Features
 - **Fast Logging**: Floating quick-add `+` button on every tab and a custom in-app numeric keypad for instant amount entry.
@@ -15,17 +15,12 @@
 - **Reports Tab**: Month and Year views with savings rate, 12-month trend bars, category & income breakdowns, per-account native inflow/outflow, and tag totals — every row drills into filtered Transactions.
 - **App Lock**: Optional 6-digit Passcode (PBKDF2-SHA256) with Face ID (WebAuthn passkey) unlock and app-switcher privacy cover. *Note: The app lock prevents casual access to the UI; data in browser storage is not encrypted.*
 
-## Hosting on GitHub Pages (iPhone Home Screen Install)
-1. Create an empty **public** repository on GitHub (e.g. `ledger`).
-2. Push this folder to the `main` branch:
-   ```bash
-   git remote add origin https://github.com/<your-username>/<repo>.git
-   git push -u origin main
-   ```
-3. In your GitHub repository, open **Settings → Pages → Build and deployment**.
-4. Set **Source** to **Deploy from a branch**, choose **`main`** and **`/ (root)`**, and click **Save**.
-5. After ~1 minute, open `https://<your-username>.github.io/<repo>/` in **Safari** on your iPhone.
-6. Tap **Share → Add to Home Screen → Add**. Ledger now runs full-screen and works offline.
+## Hosting (Firebase Hosting or GitHub Pages)
+Laari is hosted on Firebase Hosting at `https://laari-1806d.web.app`.
+
+### iPhone Home Screen Install
+1. Open `https://laari-1806d.web.app/` in **Safari** on your iPhone.
+2. Tap **Share → Add to Home Screen → Add**. Laari now runs full-screen and works offline.
 
 ## Running Locally
 ```bash

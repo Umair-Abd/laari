@@ -6,7 +6,7 @@ import {
   todayISO,
   ordinalDay,
   rateFor,
-} from '../model.js?v=7';
+} from '../model.js?v=8';
 import {
   getState,
   getDerived,
@@ -14,8 +14,8 @@ import {
   replaceState,
   loadSampleData,
   eraseAll,
-} from '../store.js?v=7';
-import { refreshRates } from '../rates.js?v=7';
+} from '../store.js?v=8';
+import { refreshRates } from '../rates.js?v=8';
 import {
   isCryptoAvailable,
   isFaceIdAvailable,
@@ -26,8 +26,8 @@ import {
   disableFaceId,
   openPasscodeSetup,
   openPasscodeVerify,
-} from '../lock.js?v=7';
-import { ICONS } from '../icons.js?v=7';
+} from '../lock.js?v=8';
+import { ICONS } from '../icons.js?v=8';
 import {
   setupNavScroll,
   PushNavigator,
@@ -39,13 +39,13 @@ import {
   exportFile,
   escapeHTML,
   glyphHTML,
-} from '../ui.js?v=7';
-import { openCurrencySheet } from '../sheets/currency.js?v=7';
-import { openAccountSheet } from '../sheets/account.js?v=7';
-import { openCategorySheet } from '../sheets/category.js?v=7';
-import { openManualRateSheet } from '../sheets/rate.js?v=7';
-import { openAuthSheet } from '../sheets/auth.js?v=7';
-import { getSyncStatus, subscribeSync, syncNow, signOutUser } from '../sync.js?v=7';
+} from '../ui.js?v=8';
+import { openCurrencySheet } from '../sheets/currency.js?v=8';
+import { openAccountSheet } from '../sheets/account.js?v=8';
+import { openCategorySheet } from '../sheets/category.js?v=8';
+import { openManualRateSheet } from '../sheets/rate.js?v=8';
+import { openAuthSheet } from '../sheets/auth.js?v=8';
+import { getSyncStatus, subscribeSync, syncNow, signOutUser } from '../sync.js?v=8';
 
 let bodyEl = null;
 let pushNav = null;
@@ -594,7 +594,7 @@ export function mountSettings(panel) {
     } catch {
       openAlert({
         title: 'Could Not Read File',
-        message: 'Please select a valid Ledger JSON backup file.',
+        message: 'Please select a valid Laari JSON backup file.',
         buttons: [{ label: 'OK', role: 'cancel' }],
       });
     }
@@ -652,11 +652,11 @@ export function mountSettings(panel) {
       pushCategoriesPage();
     } else if (action === 'export-csv') {
       const csv = toCSV(state);
-      const ok = await exportFile(csv, `ledger-${todayISO()}.csv`, 'text/csv;charset=utf-8');
+      const ok = await exportFile(csv, `laari-${todayISO()}.csv`, 'text/csv;charset=utf-8');
       if (ok) showToast('CSV exported');
     } else if (action === 'backup-json') {
       const json = JSON.stringify(state, null, 2);
-      const ok = await exportFile(json, `ledger-backup-${todayISO()}.json`, 'application/json');
+      const ok = await exportFile(json, `laari-backup-${todayISO()}.json`, 'application/json');
       if (ok) showToast('Backup saved');
     } else if (action === 'restore-json') {
       fileInputEl.click();
@@ -847,7 +847,7 @@ export function updateSettings(state) {
       </button>
     </div>
 
-    <div class="settings-footer">Ledger 2.0 · Your data is stored only on this device.</div>
+    <div class="settings-footer">Laari 2.0 · Private personal finance tracker.</div>
   `;
 
   if (pushNav) pushNav.updateAll(state);

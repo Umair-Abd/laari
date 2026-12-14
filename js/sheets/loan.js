@@ -14,7 +14,7 @@ import {
   compareISO,
   ordinalDay,
   getCurrencySymbol,
-} from '../model.js?v=7';
+} from '../model.js?v=8';
 import {
   getState,
   upsertLoan,
@@ -22,9 +22,9 @@ import {
   recordLoanPayment,
   undoLoanPayment,
   deleteLoanPayment,
-} from '../store.js?v=7';
-import { ICONS } from '../icons.js?v=7';
-import { renderActivityRing } from '../charts.js?v=7';
+} from '../store.js?v=8';
+import { ICONS } from '../icons.js?v=8';
+import { renderActivityRing } from '../charts.js?v=8';
 import {
   openSheet,
   openAlert,
@@ -33,8 +33,8 @@ import {
   showToast,
   escapeHTML,
   glyphHTML,
-} from '../ui.js?v=7';
-import { openCurrencySheet } from './currency.js?v=7';
+} from '../ui.js?v=8';
+import { openCurrencySheet } from './currency.js?v=8';
 
 function sanitizeDecimal(raw) {
   let cleaned = raw.replace(/[^0-9.]/g, '');
@@ -171,7 +171,7 @@ export function openLoanEditSheet(existingLoan = null, { onSaved, onDeleted } = 
           </div>
           <div class="form-row">
             <label class="form-label" for="loan-lender">Bank</label>
-            <input id="loan-lender" type="text" class="form-control" placeholder="e.g. Bank of Maldives" value="${escapeHTML(draft.lender)}" maxlength="40" autocomplete="off">
+            <input id="loan-lender" type="text" class="form-control" placeholder="e.g. Local Bank" value="${escapeHTML(draft.lender)}" maxlength="40" autocomplete="off">
           </div>
           <button type="button" class="list-row ${hasPayments ? '' : 'list-row-tap'} no-glyph inset-16" data-loan-cur-btn ${hasPayments ? 'disabled' : ''}>
             <div class="row-main"><div class="row-title">Currency</div></div>

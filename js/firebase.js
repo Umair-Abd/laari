@@ -1,5 +1,5 @@
 // Lazy-loaded Firebase Modular SDK (v11.10.0) over official Google CDN.
-// Fails gracefully when offline so Ledger always works locally.
+// Fails gracefully when offline so Laari always works locally.
 
 export const FIREBASE_CONFIG = {
   apiKey: 'AIzaSyBdDjvpTty1Aac-r-t6he_ijaBQW76Wyzk',

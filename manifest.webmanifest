@@ -1,7 +1,7 @@
 {
-  "name": "Ledger",
-  "short_name": "Ledger",
-  "description": "Private, offline-first personal finance tracker.",
+  "name": "Laari",
+  "short_name": "Laari",
+  "description": "Independent, private offline-first personal expense and budget tracker.",
   "display": "standalone",
   "start_url": "./",
   "scope": "./",

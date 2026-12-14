@@ -1,5 +1,5 @@
-import { ICONS } from './icons.js?v=7';
-import { openAlert, escapeHTML } from './ui.js?v=7';
+import { ICONS } from './icons.js?v=8';
+import { openAlert, escapeHTML } from './ui.js?v=8';
 
 const LOCK_KEY = 'ledger.lock';
 const PBKDF2_ITERATIONS = 150000;
@@ -151,8 +151,8 @@ export async function enableFaceId() {
   const cred = await navigator.credentials.create({
     publicKey: {
       challenge,
-      rp: { name: 'Ledger' },
-      user: { id: userId, name: 'ledger', displayName: 'Ledger' },
+      rp: { name: 'Laari' },
+      user: { id: userId, name: 'laari', displayName: 'Laari' },
       pubKeyCredParams: [
         { type: 'public-key', alg: -7 },
         { type: 'public-key', alg: -257 },
@@ -454,7 +454,7 @@ export function showLockScreen({ onUnlock, onForgotErase } = {}) {
     },
     onForgot(api) {
       openAlert({
-        title: 'Reset Ledger?',
+        title: 'Reset Laari?',
         message: 'Erase all data on this device to remove the passcode and start fresh?',
         topMost: true,
         buttons: [

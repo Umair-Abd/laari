@@ -1,9 +1,8 @@
-import { getCurrencySymbol } from '../model.js?v=7';
-import { getState, setSettings, loadSampleData } from '../store.js?v=7';
-import { ICONS } from '../icons.js?v=7';
-import { escapeHTML } from '../ui.js?v=7';
-import { openCurrencySheet } from '../sheets/currency.js?v=7';
-import { openAuthSheet } from '../sheets/auth.js?v=7';
+import { getCurrencySymbol } from '../model.js?v=8';
+import { getState, setSettings, loadSampleData } from '../store.js?v=8';
+import { ICONS } from '../icons.js?v=8';
+import { escapeHTML } from '../ui.js?v=8';
+import { openCurrencySheet } from '../sheets/currency.js?v=8';
 
 let rootEl = null;
 
@@ -13,7 +12,7 @@ export function mountOnboarding(el) {
     <div>
       <div class="onboarding-hero">
         <div class="onboarding-icon">${ICONS.chartBar}</div>
-        <h1 class="onboarding-title">Welcome to Ledger</h1>
+        <h1 class="onboarding-title">Welcome to Laari</h1>
       </div>
 
       <div class="onboarding-features">
@@ -34,8 +33,8 @@ export function mountOnboarding(el) {
         <div class="onboarding-feat">
           <div class="onboarding-feat-icon" style="background:var(--ios-indigo-tint); color:var(--ios-indigo);">${ICONS.lock}</div>
           <div>
-            <div class="onboarding-feat-title">Private &amp; optional sync</div>
-            <div class="onboarding-feat-desc">Works offline on your device, with optional encrypted-transport cloud sync.</div>
+            <div class="onboarding-feat-title">Private &amp; offline-first</div>
+            <div class="onboarding-feat-desc">Works offline on your device, with optional cloud sync in Settings.</div>
           </div>
         </div>
       </div>
@@ -58,7 +57,6 @@ export function mountOnboarding(el) {
     <div class="onboarding-actions">
       <button type="button" class="btn-primary" data-action="continue">Continue</button>
       <button type="button" class="btn-plain" data-action="sample">Explore with Sample Data</button>
-      <button type="button" class="btn-plain" data-action="signin-restore">Sign In to Restore Sync</button>
     </div>
   `;
 
@@ -75,12 +73,6 @@ export function mountOnboarding(el) {
       setSettings({ onboarded: true });
     } else if (action === 'sample') {
       loadSampleData();
-    } else if (action === 'signin-restore') {
-      openAuthSheet({
-        onSignedIn() {
-          setSettings({ onboarded: true });
-        },
-      });
     }
   });
 }

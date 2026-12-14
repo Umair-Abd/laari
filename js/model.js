@@ -2226,7 +2226,7 @@ export function createSampleData(baseState, today = todayISO()) {
     {
       id: generateId(),
       name: 'Car Loan',
-      lender: 'Bank of Maldives',
+      lender: 'Local Bank',
       emoji: '🚗',
       color: 'indigo',
       currency,
