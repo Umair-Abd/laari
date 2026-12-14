@@ -6,15 +6,15 @@ import {
   todayISO,
   compareISO,
   getCurrencySymbol,
-} from '../model.js?v=11';
+} from '../model.js?v=12';
 import {
   getState,
   upsertDebt,
   deleteDebt,
   addDebtEntry,
   deleteDebtEntry,
-} from '../store.js?v=11';
-import { ICONS } from '../icons.js?v=11';
+} from '../store.js?v=12';
+import { ICONS } from '../icons.js?v=12';
 import {
   openSheet,
   openAlert,
@@ -24,8 +24,8 @@ import {
   showToast,
   escapeHTML,
   glyphHTML,
-} from '../ui.js?v=11';
-import { openCurrencySheet } from './currency.js?v=11';
+} from '../ui.js?v=12';
+import { openCurrencySheet } from './currency.js?v=12';
 
 function sanitizeDecimal(raw) {
   let cleaned = raw.replace(/[^0-9.]/g, '');

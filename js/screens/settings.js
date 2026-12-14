@@ -6,7 +6,7 @@ import {
   todayISO,
   ordinalDay,
   rateFor,
-} from '../model.js?v=11';
+} from '../model.js?v=12';
 import {
   getState,
   getDerived,
@@ -14,8 +14,8 @@ import {
   replaceState,
   loadSampleData,
   eraseAll,
-} from '../store.js?v=11';
-import { refreshRates } from '../rates.js?v=11';
+} from '../store.js?v=12';
+import { refreshRates } from '../rates.js?v=12';
 import {
   isCryptoAvailable,
   isFaceIdAvailable,
@@ -26,8 +26,8 @@ import {
   disableFaceId,
   openPasscodeSetup,
   openPasscodeVerify,
-} from '../lock.js?v=11';
-import { ICONS } from '../icons.js?v=11';
+} from '../lock.js?v=12';
+import { ICONS } from '../icons.js?v=12';
 import {
   setupNavScroll,
   PushNavigator,
@@ -39,13 +39,13 @@ import {
   exportFile,
   escapeHTML,
   glyphHTML,
-} from '../ui.js?v=11';
-import { openCurrencySheet } from '../sheets/currency.js?v=11';
-import { openAccountSheet } from '../sheets/account.js?v=11';
-import { openCategorySheet } from '../sheets/category.js?v=11';
-import { openManualRateSheet } from '../sheets/rate.js?v=11';
-import { openAuthSheet } from '../sheets/auth.js?v=11';
-import { getSyncStatus, subscribeSync, syncNow, signOutUser } from '../sync.js?v=11';
+} from '../ui.js?v=12';
+import { openCurrencySheet } from '../sheets/currency.js?v=12';
+import { openAccountSheet } from '../sheets/account.js?v=12';
+import { openCategorySheet } from '../sheets/category.js?v=12';
+import { openManualRateSheet } from '../sheets/rate.js?v=12';
+import { openAuthSheet } from '../sheets/auth.js?v=12';
+import { getSyncStatus, subscribeSync, syncNow, signOutUser } from '../sync.js?v=12';
 
 let bodyEl = null;
 let pushNav = null;

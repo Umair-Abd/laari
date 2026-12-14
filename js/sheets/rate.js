@@ -1,6 +1,6 @@
-import { rateFor } from '../model.js?v=11';
-import { getState, getDerived, setManualRate } from '../store.js?v=11';
-import { openSheet, showToast, escapeHTML } from '../ui.js?v=11';
+import { rateFor } from '../model.js?v=12';
+import { getState, getDerived, setManualRate } from '../store.js?v=12';
+import { openSheet, showToast, escapeHTML } from '../ui.js?v=12';
 
 export function openManualRateSheet(code) {
   const state = getState();

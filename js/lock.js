@@ -1,5 +1,5 @@
-import { ICONS } from './icons.js?v=11';
-import { openAlert, escapeHTML } from './ui.js?v=11';
+import { ICONS } from './icons.js?v=12';
+import { openAlert, escapeHTML } from './ui.js?v=12';
 
 const LOCK_KEY = 'ledger.lock';
 const PBKDF2_ITERATIONS = 150000;

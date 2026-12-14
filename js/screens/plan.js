@@ -14,7 +14,7 @@ import {
   formatShortDate,
   formatMonthYearShort,
   txCurrency,
-} from '../model.js?v=11';
+} from '../model.js?v=12';
 import {
   getState,
   getDerived,
@@ -28,8 +28,8 @@ import {
   undoLoanPayment,
   skipLoanInstallment,
   undoSkipLoanInstallment,
-} from '../store.js?v=11';
-import { ICONS, GLYPH_ICONS } from '../icons.js?v=11';
+} from '../store.js?v=12';
+import { ICONS, GLYPH_ICONS } from '../icons.js?v=12';
 import {
   setupNavScroll,
   createSegmentedControl,
@@ -37,13 +37,13 @@ import {
   showToast,
   escapeHTML,
   glyphHTML,
-} from '../ui.js?v=11';
-import { renderBudgetsSection } from './budgets.js?v=11';
-import { openBudgetSheet } from '../sheets/budget.js?v=11';
-import { openTransactionSheet } from '../sheets/transaction.js?v=11';
-import { openGoalEditSheet, openGoalDetailSheet } from '../sheets/goal.js?v=11';
-import { openDebtCreateSheet, openDebtDetailSheet } from '../sheets/debt.js?v=11';
-import { openLoanEditSheet, openLoanDetailSheet } from '../sheets/loan.js?v=11';
+} from '../ui.js?v=12';
+import { renderBudgetsSection } from './budgets.js?v=12';
+import { openBudgetSheet } from '../sheets/budget.js?v=12';
+import { openTransactionSheet } from '../sheets/transaction.js?v=12';
+import { openGoalEditSheet, openGoalDetailSheet } from '../sheets/goal.js?v=12';
+import { openDebtCreateSheet, openDebtDetailSheet } from '../sheets/debt.js?v=12';
+import { openLoanEditSheet, openLoanDetailSheet } from '../sheets/loan.js?v=12';
 
 let bodyEl = null;
 let segControl = null;
@@ -54,15 +54,22 @@ const REPEAT_SHORT = {
   yearly: 'Yearly',
 };
 
+export function triggerPlanAdd() {
+  const seg = segControl ? segControl.getValue() : getDerived().planSegment;
+  if (seg === 'budgets') openBudgetSheet();
+  else if (seg === 'bills') openTransactionSheet(null, { preset: { type: 'expense', repeat: 'monthly', autoPost: false } });
+  else if (seg === 'goals') openGoalEditSheet();
+  else if (seg === 'debts') openDebtCreateSheet();
+  else if (seg === 'loans') openLoanEditSheet();
+}
+
 export function mountPlan(panel) {
   panel.innerHTML = `
     <header class="nav-bar" data-nav>
       <div class="nav-bar-inner">
         <div></div>
         <div class="nav-inline-title">Plan</div>
-        <div class="nav-right">
-          <button type="button" class="nav-icon-btn" data-action="plan-add" aria-label="Add item">${ICONS.plus}</button>
-        </div>
+        <div class="nav-right"></div>
       </div>
     </header>
     <div class="tab-scroll" data-scroll>
@@ -101,14 +108,7 @@ export function mountPlan(panel) {
     const state = getState();
     const derived = getDerived();
 
-    if (action === 'plan-add') {
-      const seg = segControl.getValue();
-      if (seg === 'budgets') openBudgetSheet();
-      else if (seg === 'bills') openTransactionSheet(null, { preset: { type: 'expense', repeat: 'monthly', autoPost: false } });
-      else if (seg === 'goals') openGoalEditSheet();
-      else if (seg === 'debts') openDebtCreateSheet();
-      else if (seg === 'loans') openLoanEditSheet();
-    } else if (action === 'add-budget') {
+    if (action === 'add-budget') {
       openBudgetSheet();
     } else if (action === 'edit-budget') {
       const b = state.budgets.find((x) => x.id === btn.dataset.budgetId);

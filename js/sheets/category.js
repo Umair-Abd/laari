@@ -1,6 +1,6 @@
-import { IOS_COLORS } from '../model.js?v=11';
-import { upsertCategory, deleteCategory } from '../store.js?v=11';
-import { openSheet, openAlert, showToast, escapeHTML, glyphHTML } from '../ui.js?v=11';
+import { IOS_COLORS } from '../model.js?v=12';
+import { upsertCategory, deleteCategory } from '../store.js?v=12';
+import { openSheet, openAlert, showToast, escapeHTML, glyphHTML } from '../ui.js?v=12';
 
 export function openCategorySheet({ existing = null, kind = 'expense' } = {}) {
   const isEdit = Boolean(existing);

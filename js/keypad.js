@@ -1,4 +1,4 @@
-import { ICONS } from './icons.js?v=11';
+import { ICONS } from './icons.js?v=12';
 
 /**
  * Custom Apple-style 3x4 numeric keypad for fast transaction amount entry.

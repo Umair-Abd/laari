@@ -9,7 +9,7 @@ import {
   rateFor,
   formatDatePill,
   REPEAT_OPTIONS,
-} from '../model.js?v=11';
+} from '../model.js?v=12';
 import {
   getState,
   getDerived,
@@ -17,8 +17,8 @@ import {
   updateTransaction,
   deleteTransaction,
   restoreTransaction,
-} from '../store.js?v=11';
-import { ICONS } from '../icons.js?v=11';
+} from '../store.js?v=12';
+import { ICONS } from '../icons.js?v=12';
 import {
   openSheet,
   openActionSheet,
@@ -27,9 +27,9 @@ import {
   showToast,
   escapeHTML,
   glyphHTML,
-} from '../ui.js?v=11';
-import { createAmountKeypad } from '../keypad.js?v=11';
-import { createInlineCalendar } from '../calendar.js?v=11';
+} from '../ui.js?v=12';
+import { createAmountKeypad } from '../keypad.js?v=12';
+import { createInlineCalendar } from '../calendar.js?v=12';
 
 function sanitizeDecimalInput(raw) {
   let cleaned = raw.replace(/[^0-9.]/g, '');

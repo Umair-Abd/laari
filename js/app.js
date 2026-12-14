@@ -8,25 +8,25 @@ import {
   setActivityFilter,
   setPlanSegment,
   eraseAll,
-} from './store.js?v=11';
-import { loadCachedRates, refreshRates } from './rates.js?v=11';
+} from './store.js?v=12';
+import { loadCachedRates, refreshRates } from './rates.js?v=12';
 import {
   loadLockConfig,
   showLockScreen,
   showPrivacyCover,
   hidePrivacyCover,
   isLockVisible,
-} from './lock.js?v=11';
-import { ICONS } from './icons.js?v=11';
-import { showToast } from './ui.js?v=11';
-import { mountOnboarding, updateOnboarding } from './screens/onboarding.js?v=11';
-import { mountSummary, updateSummary } from './screens/summary.js?v=11';
-import { mountActivity, updateActivity } from './screens/activity.js?v=11';
-import { mountPlan, updatePlan } from './screens/plan.js?v=11';
-import { mountReports, updateReports } from './screens/reports.js?v=11';
-import { mountSettings, updateSettings, resetSettingsNav } from './screens/settings.js?v=11';
-import { openTransactionSheet } from './sheets/transaction.js?v=11';
-import { initSync } from './sync.js?v=11';
+} from './lock.js?v=12';
+import { ICONS } from './icons.js?v=12';
+import { showToast } from './ui.js?v=12';
+import { mountOnboarding, updateOnboarding } from './screens/onboarding.js?v=12';
+import { mountSummary, updateSummary } from './screens/summary.js?v=12';
+import { mountActivity, updateActivity } from './screens/activity.js?v=12';
+import { mountPlan, updatePlan, triggerPlanAdd } from './screens/plan.js?v=12';
+import { mountReports, updateReports } from './screens/reports.js?v=12';
+import { mountSettings, updateSettings, resetSettingsNav } from './screens/settings.js?v=12';
+import { openTransactionSheet } from './sheets/transaction.js?v=12';
+import { initSync } from './sync.js?v=12';
 
 const TABS = [
   { id: 'summary', label: 'Summary', icon: ICONS.pie },
@@ -81,6 +81,7 @@ export function switchTab(tabId) {
     btn.classList.toggle('is-active', isSel);
     btn.setAttribute('aria-selected', isSel ? 'true' : 'false');
   });
+  updateFabAriaLabel();
 }
 
 export function openPlanSegment(seg) {
@@ -101,6 +102,25 @@ export function navigateToActivityFilter({
 
 export function triggerAddTransaction() {
   openTransactionSheet();
+}
+
+const PLAN_ADD_LABELS = {
+  budgets: 'Add Budget',
+  bills: 'Add Bill',
+  goals: 'Add Goal',
+  debts: 'Add IOU',
+  loans: 'Add Bank Loan',
+};
+
+function updateFabAriaLabel(uiState) {
+  const fab = document.getElementById('fab-add');
+  if (!fab) return;
+  if (activeTab === 'plan') {
+    const seg = uiState?.planSegment || getDerived().planSegment;
+    fab.setAttribute('aria-label', PLAN_ADD_LABELS[seg] || 'Add Plan Item');
+  } else {
+    fab.setAttribute('aria-label', 'Add Transaction');
+  }
 }
 
 function updateFabVisibility(state) {
@@ -131,7 +151,10 @@ function buildTabBar() {
 
   const fab = document.getElementById('fab-add');
   fab.innerHTML = ICONS.plus;
-  fab.addEventListener('click', () => triggerAddTransaction());
+  fab.addEventListener('click', () => {
+    if (activeTab === 'plan') triggerPlanAdd();
+    else triggerAddTransaction();
+  });
 }
 
 function renderAll(state, uiState) {
@@ -152,6 +175,7 @@ function renderAll(state, uiState) {
   updateReports(state, uiState);
   updateSettings(state, uiState);
   updateFabVisibility(state);
+  updateFabAriaLabel(uiState);
 }
 
 function maybeLockApp() {
