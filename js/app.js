@@ -116,7 +116,7 @@ function updateFabAriaLabel(uiState) {
   const fab = document.getElementById('fab-add');
   if (!fab) return;
   if (activeTab === 'plan') {
-    const seg = uiState?.planSegment || getDerived().planSegment;
+    const seg = uiState?.planSegment || getUIState().planSegment;
     fab.setAttribute('aria-label', PLAN_ADD_LABELS[seg] || 'Add Plan Item');
   } else {
     fab.setAttribute('aria-label', 'Add Transaction');
